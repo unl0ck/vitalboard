@@ -34,6 +34,8 @@ sind und wann sie fertig ist.
 
 ## M1 · Speichern
 
+Reihenfolge: M2.1 und M2.2 kommen vor M1, weil M1.3 die Schlaf-Definition braucht.
+
 - [ ] **M1.1 Tabellen für Messwerte**
   - Lesen: `referenz/datenmodell.md` (sources, samples, daily)
   - Dateien: `samples/models.py`, Eintrag in `models.py`, Migration `0002_messwerte.py`
@@ -59,11 +61,11 @@ sind und wann sie fertig ist.
 
 ## M2 · Messgrößen
 
-- [ ] **M2.1 Einheiten**
+- [x] **M2.1 Einheiten**
   - Lesen: `referenz/messgroessen.md`, Abschnitt „Einheiten“ · Datei: `metrics/units.py`
   - Tests `tests/test_units.py`: jede Zeile der Tabelle mindestens einmal; Fahrenheit 98,6 → 37,0; unbekannte Einheit → `None`.
 
-- [ ] **M2.2 Definitionen**
+- [x] **M2.2 Definitionen**
   - Lesen: `referenz/messgroessen.md` · Dateien: eine je Tabellenzeile in `metrics/definitions/`
   - Schritte: Werte **genau** aus den Tabellen übernehmen, Erklärungen aus „Erklärungen“, Bereiche nur aus
     „Orientierungsbereiche“. Bei Quellen in `how` auch `source_name` und `source_url` setzen.
