@@ -10,6 +10,7 @@ from alembic.config import Config
 from vitalboard.accounts import service
 from vitalboard.config import get_settings
 from vitalboard.db import get_engine, get_sessionmaker
+from vitalboard.samples.daily import rebuild_all
 
 
 def migrate() -> None:
@@ -27,6 +28,16 @@ async def create_link(*, is_admin: bool, only_if_empty: bool = False) -> str | N
             url, _ = await service.create_invite(db, settings, is_admin=is_admin)
             await db.commit()
             return url
+    finally:
+        await get_engine().dispose()
+
+
+async def rebuild() -> int:
+    try:
+        async with get_sessionmaker()() as db:
+            count = await rebuild_all(db, get_settings().tz)
+            await db.commit()
+            return count
     finally:
         await get_engine().dispose()
 
@@ -52,6 +63,7 @@ def main() -> None:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("serve", help="Datenbank aktualisieren und Webserver starten")
     commands.add_parser("migrate", help="Nur die Datenbank aktualisieren")
+    commands.add_parser("rebuild", help="Alle Tageswerte neu berechnen")
     invite = commands.add_parser("invite", help="Einladungslink erzeugen")
     invite.add_argument("--admin", action="store_true")
     args = parser.parse_args()
@@ -60,6 +72,8 @@ def main() -> None:
         serve()
     elif args.command == "migrate":
         migrate()
+    elif args.command == "rebuild":
+        print(f"{asyncio.run(rebuild())} Reihen neu berechnet")
     else:
         print(asyncio.run(create_link(is_admin=args.admin)))
 
