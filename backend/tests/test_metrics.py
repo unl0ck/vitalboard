@@ -1,5 +1,8 @@
 from pathlib import Path
 
+from fastapi.testclient import TestClient
+
+from tests.helpers import sign_up
 from vitalboard.metrics.registry import all_metrics, by_apple_type, by_hae_name
 
 
@@ -25,3 +28,11 @@ def test_every_table_row_has_a_file() -> None:
     tables = doc.read_text().split("## Erklärungen")[0]
     ids = {line.split("|")[1].strip() for line in tables.splitlines() if line.startswith("| ")}
     assert ids - {"id"} == set(all_metrics())
+
+
+def test_catalog_needs_a_login(app_client: TestClient) -> None:
+    assert app_client.get("/api/metrics").status_code == 401
+    sign_up(app_client, "anna")
+    steps = next(m for m in app_client.get("/api/metrics").json() if m["id"] == "steps")
+    assert (steps["name"], steps["unit"]) == ("Schritte", "Schritte")
+    assert steps["explanation"]["what"]

@@ -36,14 +36,14 @@ sind und wann sie fertig ist.
 
 Reihenfolge: M2.1 und M2.2 kommen vor M1, weil M1.3 die Schlaf-Definition braucht.
 
-- [ ] **M1.1 Tabellen für Messwerte**
+- [x] **M1.1 Tabellen für Messwerte**
   - Lesen: `referenz/datenmodell.md` (sources, samples, daily)
   - Dateien: `samples/models.py`, Eintrag in `models.py`, Migration `0002_messwerte.py`
   - Schritte: Modelle im Stil von `accounts/models.py`. Migration erzeugen und lesen: Teilindex mit `postgresql_where` und
     alle `ON DELETE CASCADE` müssen darin stehen.
   - Tests `tests/test_samples_models.py`: Konto löschen entfernt alle seine Zeilen; doppelter Primärschlüssel wird abgelehnt.
 
-- [ ] **M1.2 Schreiben**
+- [x] **M1.2 Schreiben**
   - Lesen: `referenz/datenmodell.md`, Abschnitt „Schreiben“
   - Dateien: `samples/writer.py`
   - Schritte: `SampleRow`, `WriteResult`, `source_kind`, `write_samples`. SQL aus der Referenz als Konstanten übernehmen und
@@ -52,7 +52,7 @@ Reihenfolge: M2.1 und M2.2 kommen vor M1, weil M1.3 die Schlaf-Definition brauch
     ändert den Wert statt zu verdoppeln · unplausible Werte, `end` vor `start` und Zukunft werden verworfen · leere Liste ·
     Person A und B mit gleichen Werten stören sich nicht · `source_kind` mit „Apple Watch von Anna“, „Annas iPhone“, „Withings“.
 
-- [ ] **M1.3 Tageswerte berechnen**
+- [x] **M1.3 Tageswerte berechnen**
   - Lesen: `referenz/datenmodell.md`, Abschnitt „Neu berechnen“; `samples/aggregation.py`
   - Dateien: `samples/daily.py`; Befehl `vitalboard rebuild` in `__main__.py` (alle Personen, alle Messgrößen)
   - Tests `tests/test_daily.py`: Summe mit Uhr und Handy · Wert um 23:30 Ortszeit landet am richtigen Tag · Schlaf über
@@ -71,7 +71,7 @@ Reihenfolge: M2.1 und M2.2 kommen vor M1, weil M1.3 die Schlaf-Definition brauch
     „Orientierungsbereiche“. Bei Quellen in `how` auch `source_name` und `source_url` setzen.
   - Tests: `tests/test_metrics.py` ergänzen: Anzahl der Messgrößen stimmt mit den Tabellen überein.
 
-- [ ] **M2.3 Katalog über die API**
+- [x] **M2.3 Katalog über die API**
   - Lesen: `referenz/api.md`, „GET /metrics“ · Datei: `metrics/router.py`, Eintrag in `API_ROUTERS`
   - Tests: ohne Anmeldung 401; `steps` hat Name, Einheit und Erklärung.
 
