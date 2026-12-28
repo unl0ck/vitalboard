@@ -1,0 +1,58 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import APIRouter, FastAPI
+from fastapi.responses import FileResponse, JSONResponse
+from sqlalchemy import text
+
+from vitalboard.accounts import admin
+from vitalboard.accounts import router as accounts
+from vitalboard.config import Settings, get_settings
+from vitalboard.db import Db, get_engine
+from vitalboard.web import SecurityMiddleware
+
+health = APIRouter(tags=["system"])
+
+
+@health.get("/health")
+async def healthcheck(db: Db) -> dict[str, str]:
+    await db.execute(text("SELECT 1"))
+    return {"status": "ok"}
+
+
+# Jedes Modul bringt seinen Router mit. Ein neues Modul wird nur hier eingetragen.
+API_ROUTERS = [health, accounts.auth, accounts.me, admin.router]
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    yield
+    await get_engine().dispose()
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or get_settings()
+    app = FastAPI(
+        title="Vitalboard", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None
+    )
+    app.add_middleware(SecurityMiddleware, https=settings.secure)
+    api = APIRouter(prefix="/api")
+    for router in API_ROUTERS:
+        api.include_router(router)
+    app.include_router(api)
+    if settings.static_dir is not None:
+        _serve_frontend(app, settings.static_dir.resolve())
+    return app
+
+
+def _serve_frontend(app: FastAPI, root: Path) -> None:
+    @app.get("/{path:path}", include_in_schema=False)
+    def frontend(path: str) -> FileResponse | JSONResponse:
+        file = (root / path).resolve()
+        if file.is_relative_to(root) and file.is_file():
+            return FileResponse(file)
+        if path.startswith(("api/", "assets/")):
+            return JSONResponse({"detail": "Nicht gefunden"}, 404)
+        # Alle übrigen Adressen gehören dem Router im Browser.
+        return FileResponse(root / "index.html")
