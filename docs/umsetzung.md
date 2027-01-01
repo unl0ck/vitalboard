@@ -146,7 +146,7 @@ Reihenfolge: M2.1 und M2.2 kommen vor M1, weil M1.3 die Schlaf-Definition brauch
 
 ## M5 · Oberfläche I
 
-- [ ] **M5.1 Gerüst**
+- [x] **M5.1 Gerüst**
   - Lesen: `referenz/oberflaeche.md` **ganz**; Architektur Abschnitte 3 und 4
   - Schritte: Vite-Projekt in `frontend/` mit React, TypeScript, Tailwind 4 (`@tailwindcss/vite`), TanStack Query, React Router,
     `openapi-fetch`, `lucide-react`, `@simplewebauthn/browser`; zum Entwickeln Biome, Vitest, Playwright.
@@ -158,40 +158,40 @@ Reihenfolge: M2.1 und M2.2 kommen vor M1, weil M1.3 die Schlaf-Definition brauch
   - `build.assetsInlineLimit: 0` setzen: Die Sicherheitsregeln erlauben keine eingebetteten Skripte oder Stile.
   - CI um einen Job `frontend` ergänzen, der auch prüft, dass `schema.d.ts` aktuell ist.
 
-- [ ] **M5.2 Farben und Bausteine**: `app/theme.css`, `ui/*`, `ui/format.ts`
+- [x] **M5.2 Farben und Bausteine**: `app/theme.css`, `ui/*`, `ui/format.ts`
   - Tests: `format.ts` (Zahlen, Dauer, Heute und Gestern), `Delta` (Farbe und Pfeil in allen vier Fällen).
 
-- [ ] **M5.3 Anmelden und Einladung**
+- [x] **M5.3 Anmelden und Einladung**
   - Schritte: 401 leitet zu `/anmelden` und danach zurück. Zieladresse prüfen (Regel in `sync-iphone.md`, „Anmeldung“, Punkt 4).
     Passkey-Knopf nur, wenn `/auth/config` und der Browser es können.
   - Browser-Test: Einladung → angemeldet → abmelden → anmelden.
 
-- [ ] **M5.4 Rahmen, Profil, Nutzerverwaltung**
+- [x] **M5.4 Rahmen, Profil, Nutzerverwaltung**
   - Browser-Tests bei 390 px und 1280 px: Passkey anlegen und damit anmelden (virtueller Authenticator über CDP) · Admin lädt ein, Link wird
     einmal angezeigt und lässt sich kopieren · normale Person sieht `/nutzer` nicht.
 
 ## M6 · Oberfläche II
 
-- [ ] **M6.1 Diagramme**: `charts/*` und `charts/scale.ts`
+- [x] **M6.1 Diagramme**: `charts/*` und `charts/scale.ts`
   - Lesen: `referenz/oberflaeche.md`, „Regeln für Diagramme“
   - Tests: `scale.ts` (runde Achsenwerte, nur gleiche Werte, ein Punkt, leer) · Pfeiltasten wechseln den Punkt · Tabelle zeigt dieselben
     Werte.
 
-- [ ] **M6.2 Registry und Karten**: `metrics/types.ts`, `metrics/registry.ts` (Code übernehmen), `metrics/MetricCard.tsx`,
+- [x] **M6.2 Registry und Karten**: `metrics/types.ts`, `metrics/registry.ts` (Code übernehmen), `metrics/MetricCard.tsx`,
   `metrics/definitions/*`
   - Test: Messgröße ohne eigene Datei bekommt eine Karte; Blutdruck erscheint einmal statt zweimal.
 
-- [ ] **M6.3 Übersicht und Entdecken**: Anheften, Reihenfolge ändern (Knöpfe „Nach oben“ und „Nach unten“), Suche. Standard bei leerem
+- [x] **M6.3 Übersicht und Entdecken**: Anheften, Reihenfolge ändern (Knöpfe „Nach oben“ und „Nach unten“), Suche. Standard bei leerem
   `pinned`: activity_rings, steps, sleep, heart_rate, body_mass, soweit Daten vorhanden.
 
-- [ ] **M6.4 Messgröße im Detail**: Zeitraum in der Adresse (`?zeitraum=week&bis=2026-01-05`), Vor und Zurück, Kennzahlen, Erklärung mit
+- [x] **M6.4 Messgröße im Detail**: Zeitraum in der Adresse (`?zeitraum=week&bis=2026-01-05`), Vor und Zurück, Kennzahlen, Erklärung mit
   Quelle, Einträge, Handeintrag.
 
-- [ ] **M6.5 Trainings und Daten**: Hochladen per Knopf oder Ziehen, Fortschritt des Uploads mit `XMLHttpRequest`, danach Fortschritt des
+- [x] **M6.5 Trainings und Daten**: Hochladen per Knopf oder Ziehen, Fortschritt des Uploads mit `XMLHttpRequest`, danach Fortschritt des
   Imports jede Sekunde abfragen. Ergebnis verständlich zeigen, zum Beispiel „118.000 neue Werte, 3 Datenarten nicht unterstützt“. Kurze
   Anleitung für den Export am iPhone.
 
-- [ ] **M6.6 Als App installierbar**: `manifest.webmanifest`, Symbole (192, 512, maskable, 180 für Apple), `theme-color`. **Kein** Service Worker,
+- [x] **M6.6 Als App installierbar**: `manifest.webmanifest`, Symbole (192, 512, maskable, 180 für Apple), `theme-color`. **Kein** Service Worker,
   der Gesundheitsdaten zwischenspeichert.
   - Browser-Tests: Demo-Konto, alle Seiten hell und dunkel bei 390 px und 1280 px, kein waagerechtes Scrollen, keine Fehler in der Konsole
     (auch keine CSP-Meldungen), axe ohne Befund. Danach Bildschirmfotos **ansehen** und Auffälliges beheben.

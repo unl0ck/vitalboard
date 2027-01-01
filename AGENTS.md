@@ -30,7 +30,11 @@ uv run alembic check                     # Modelle und Migrationen stimmen über
 `VITALBOARD_DATABASE_URL=postgresql+psycopg://postgres:test@127.0.0.1:55432/vitalboard_test`
 und einen vorherigen Testlauf, der die Tabellen anlegt.
 
-Sobald es `frontend/` gibt, zusätzlich dort: `npm run check && npm run lint && npm test && npm run build`
+Im Ordner `frontend/`: `npm run check && npm run lint && npm test && npm run build`
+
+Nach Änderungen an der API zuerst `npm run api`. Nach Änderungen an Oberfläche oder Anmeldung zusätzlich die
+Browser-Tests `npm run e2e` (brauchen `scripts/test-db.sh` und `npm run build`). Passt die installierte
+Playwright-Version nicht zum vorhandenen Browser, mit `PW_CHROMIUM=/pfad/zu/chrome` starten.
 
 ## Commits
 

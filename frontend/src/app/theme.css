@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --page: #f9f9f9;
+  --surface: #ffffff;
+  --ink: #191919;
+  --ink-2: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgb(11 11 11 / 0.1);
+  --good: #006c10;
+  --bad: #c53031;
+  --activity: #f47230;
+  --heart: #ec4647;
+  --sleep: #257de0;
+  --body: #ee7fac;
+  --vitals: #6a4ce2;
+  --nutrition: #008a17;
+  --mind: #00b894;
+  --hearing: #f2a600;
+  --stage-deep: #1757ac;
+  --stage-core: #338ced;
+  --stage-rem: #84b9f3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface: #191919;
+    --ink: #efefef;
+    --ink-2: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgb(255 255 255 / 0.1);
+    --good: #53c556;
+    --bad: #eb6263;
+    --activity: #e76624;
+    --heart: #eb6263;
+    --sleep: #338ced;
+    --body: #e24d8b;
+    --vitals: #9887ef;
+    --nutrition: #0aac23;
+    --mind: #00a888;
+    --hearing: #d28e05;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b;
+  --surface: #191919;
+  --ink: #efefef;
+  --ink-2: #9c9c9c;
+  --grid: #303030;
+  --axis: #474747;
+  --border: rgb(255 255 255 / 0.1);
+  --good: #53c556;
+  --bad: #eb6263;
+  --activity: #e76624;
+  --heart: #eb6263;
+  --sleep: #338ced;
+  --body: #e24d8b;
+  --vitals: #9887ef;
+  --nutrition: #0aac23;
+  --mind: #00a888;
+  --hearing: #d28e05;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-line: var(--border);
+  --color-grid: var(--grid);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-size: 15px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sleep);
+  outline-offset: 2px;
+}
+
+input,
+select {
+  font-size: 16px;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

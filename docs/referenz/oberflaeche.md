@@ -19,7 +19,7 @@ Gerät und lässt sich umstellen (`data-theme="light" | "dark"` am `<html>`).
 | --axis | #c2c2c2 | #474747 | Grundlinie |
 | --border | rgb(11 11 11 / .10) | rgb(255 255 255 / .10) | Kartenrand |
 | --good | #006c10 | #53c556 | Text „besser“, immer mit Pfeil |
-| --bad | #dc3c3d | #eb6263 | Text „schlechter“, Fehler, immer mit Symbol |
+| --bad | #c53031 | #eb6263 | Text „schlechter“, Fehler, immer mit Symbol |
 
 Jede Kategorie hat **eine** Farbe, überall dieselbe:
 
@@ -93,7 +93,8 @@ Gesundheit. Sie bekommen alles über Props.
 3. Balken beginnen immer bei 0. Linien und Bereiche dürfen einen Ausschnitt zeigen.
 4. **Nie zwei Y-Achsen.**
 5. Durchschnitt: gestrichelt (6 an, 4 aus), 1,5 px, `--ink-2`, mit Beschriftung „Ø 7.400“.
-6. Fehlende Tage bleiben leer; Linien werden dort unterbrochen.
+6. Fehlende Tage bleiben leer; Linien werden dort unterbrochen. Ausnahme: seltene Messungen (`latest`,
+   etwa Gewicht) verbinden ihre Punkte.
 7. Berühren, Zeigen und Pfeiltasten wählen einen Punkt. Der Wert erscheint über dem Diagramm an fester Stelle,
    damit der Finger ihn nicht verdeckt. Trefferfläche ist die ganze Spalte.
 8. Bei mehreren Reihen immer eine Legende.
