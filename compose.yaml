@@ -1,0 +1,74 @@
+name: vitalboard
+
+x-app: &app
+  build: .
+  image: vitalboard:latest
+  restart: unless-stopped
+  # Leitet das Stoppsignal weiter; als Prozess 1 würde der Worker es ignorieren.
+  init: true
+  environment:
+    VITALBOARD_DATABASE_URL: "postgresql+psycopg://vitalboard:${POSTGRES_PASSWORD:?In .env setzen}@db:5432/vitalboard"
+    VITALBOARD_PUBLIC_URL: "${VITALBOARD_PUBLIC_URL:-http://localhost:8000}"
+    VITALBOARD_TRUSTED_PROXIES: "${VITALBOARD_TRUSTED_PROXIES:-127.0.0.1}"
+    VITALBOARD_TIMEZONE: "${VITALBOARD_TIMEZONE:-Europe/Berlin}"
+    VITALBOARD_MAX_UPLOAD_MB: "${VITALBOARD_MAX_UPLOAD_MB:-2048}"
+  volumes:
+    - uploads:/data/uploads
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  app:
+    <<: *app
+    ports:
+      - "${PORT:-8000}:8000"
+    mem_limit: 512m
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/api/health', timeout=4)"
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      start_interval: 2s
+
+  worker:
+    <<: *app
+    command: ["vitalboard", "worker"]
+    mem_limit: 768m
+    depends_on:
+      # Erst wenn die App läuft, ist die Datenbank auf dem neuesten Stand.
+      app:
+        condition: service_healthy
+
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vitalboard
+      POSTGRES_DB: vitalboard
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?In .env setzen}"
+    volumes:
+      - db:/var/lib/postgresql
+    mem_limit: 512m
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "vitalboard"]
+      interval: 10s
+      start_period: 30s
+      start_interval: 1s
+
+volumes:
+  db:
+  uploads:
