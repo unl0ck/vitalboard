@@ -198,7 +198,7 @@ Reihenfolge: M2.1 und M2.2 kommen vor M1, weil M1.3 die Schlaf-Definition brauch
 
 ## M7 · Betrieb
 
-- [ ] **M7.1 Docker**
+- [x] **M7.1 Docker**
   - Dateien: `Dockerfile` (drei Stufen: `node:24-slim` baut das Frontend, `python:3.14-slim` mit uv installiert, letzte Stufe nur mit `.venv` und
     `web/`), `compose.yaml`, `.env.example`
   - Vorgaben `compose.yaml`: Dienste `app`, `worker`, `db` (`postgres:18-alpine`, Volume auf `/var/lib/postgresql`, ohne veröffentlichten Port);
@@ -207,11 +207,11 @@ Reihenfolge: M2.1 und M2.2 kommen vor M1, weil M1.3 die Schlaf-Definition brauch
     app 512m, worker 768m, db 512m.
   - Prüfen: von null starten, Admin-Link aus dem Log benutzen, Demo-Export hochladen, Container neu starten, Daten noch da.
 
-- [ ] **M7.2 Anleitung im README**: Installation, HTTPS über Reverse-Proxy (`VITALBOARD_PUBLIC_URL`, `VITALBOARD_TRUSTED_PROXIES`, Upload-Größe des
+- [x] **M7.2 Anleitung im README**: Installation, HTTPS über Reverse-Proxy (`VITALBOARD_PUBLIC_URL`, `VITALBOARD_TRUSTED_PROXIES`, Upload-Größe des
   Proxys mindestens 2 GB, bei nginx `client_max_body_size` und `proxy_request_buffering off`), Update, Sicherung mit `pg_dump` und Wiederherstellung.
   Sicherung und Wiederherstellung einmal wirklich ausführen.
 
-- [ ] **M7.3 Veröffentlichung**: GitHub-Workflow baut bei Tag `v*` ein Image für amd64 und arm64 und legt es in ghcr.io ab. Aktionen mit
+- [x] **M7.3 Veröffentlichung**: GitHub-Workflow baut bei Tag `v*` ein Image für amd64 und arm64 und legt es in ghcr.io ab. Aktionen mit
   Commit-Hash festschreiben.
 
 ## M8 · Auswertungen

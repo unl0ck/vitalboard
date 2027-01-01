@@ -6,9 +6,65 @@ Apple Health und Health Connect mit Diagrammen, Durchschnitten, Trends und Erkl�
 > *Self-hosted, multi-user health dashboard for Apple Health and Health Connect data.
 > Work in progress; documentation is in German.*
 
-**Stand: im Aufbau.** Fertig sind Konten und Anmeldung, das Zusammenführen mehrerer Datenquellen
-und der Rahmen für Messgrößen. Import, Oberfläche und Synchronisation sind geplant, siehe
-[Umsetzungsplan](docs/umsetzung.md).
+**Stand: erste nutzbare Version.** Anmeldung, Nutzerverwaltung, Import von Apple Health und CSV,
+Dashboard mit Diagrammen und Betrieb mit Docker sind fertig. Trends und Auswertungen, die
+Synchronisation mit Apps und FHIR fehlen noch, siehe [Umsetzungsplan](docs/umsetzung.md).
+
+## Installation
+
+Voraussetzung: Docker mit Compose.
+
+```sh
+git clone https://github.com/unl0ck/vitalboard.git && cd vitalboard
+cp .env.example .env        # POSTGRES_PASSWORD setzen: openssl rand -hex 32
+docker compose up -d --build
+docker compose logs app     # hier steht der Link für das erste Admin-Konto
+```
+
+Der Link gilt 72 Stunden. Ein neuer: `docker compose exec app vitalboard invite --admin`.
+Weitere Personen lädst du in der Oberfläche unter „Nutzer“ ein.
+
+`VITALBOARD_PUBLIC_URL` muss die Adresse sein, die du im Browser eingibst.
+
+### HTTPS
+
+Passkeys und sichere Cookies brauchen HTTPS mit einem Domainnamen. Stelle dafür einen
+Reverse-Proxy davor und setze in `.env`:
+
+```sh
+VITALBOARD_PUBLIC_URL=https://health.example.com
+VITALBOARD_TRUSTED_PROXIES=<IP oder Netz des Proxys>
+```
+
+Der Proxy muss große Uploads durchlassen. Bei nginx:
+
+```nginx
+client_max_body_size 2g;
+proxy_request_buffering off;
+```
+
+### Update
+
+```sh
+git pull && docker compose up -d --build
+```
+
+Die Datenbank wird beim Start aktualisiert. Vorher sichern.
+
+### Sicherung und Wiederherstellung
+
+```sh
+docker compose exec -T db pg_dump -U vitalboard -Fc vitalboard > vitalboard.dump
+```
+
+Die Datei enthält alle Gesundheitsdaten unverschlüsselt. Bewahre sie entsprechend auf.
+
+```sh
+docker compose up -d
+docker compose stop app worker
+docker compose exec -T db pg_restore -U vitalboard -d vitalboard --clean --if-exists < vitalboard.dump
+docker compose up -d
+```
 
 ## Ziele
 
@@ -25,7 +81,7 @@ Python 3.14, FastAPI, SQLAlchemy 2, PostgreSQL 18 · TypeScript, React 19, Vite,
 
 ## Entwickeln
 
-Voraussetzungen: [uv](https://docs.astral.sh/uv/) und Docker.
+Voraussetzungen: [uv](https://docs.astral.sh/uv/), Node 24 und Docker.
 
 ```sh
 scripts/test-db.sh          # flüchtiges PostgreSQL für die Tests
@@ -33,6 +89,12 @@ cd backend
 uv sync
 uv run pytest
 uv run mypy && uv run ruff check && uv run ruff format --check
+
+cd ../frontend
+npm ci
+npm run dev                 # neben `uv run vitalboard serve`
+npm run lint && npm run check && npm test && npm run build
+npm run e2e                 # Browser-Tests
 ```
 
 ## Dokumentation
