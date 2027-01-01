@@ -2,6 +2,8 @@
 
 from vitalboard.accounts import models as accounts
 from vitalboard.db import Base
+from vitalboard.imports import models as imports
 from vitalboard.samples import models as samples
+from vitalboard.workouts import models as workouts
 
-__all__ = ["Base", "accounts", "samples"]
+__all__ = ["Base", "accounts", "imports", "samples", "workouts"]
