@@ -16,6 +16,7 @@ water,2026-01-05T12:00:00,,250,ml,
 | value | ja | Punkt als Dezimalzeichen; bei Trennzeichen `;` ist auch ein Komma erlaubt |
 | unit | nein | leer = Einheit der Messgröße, sonst `convert` |
 | source | nein | leer = „CSV-Import“ |
+| kind | nein | Art der Quelle (`SourceKind`). Leer = aus dem Namen bestimmt. Der Export füllt sie, damit beim Wiedereinlesen dieselben Tageswerte entstehen |
 
 Falsche Kopfzeile: Import scheitert mit klarer Meldung. Einzelne falsche Zeilen zählen als `invalid`;
 die ersten fünf Zeilennummern stehen in `result.invalid_lines`. Der Export nutzt dasselbe Format und
