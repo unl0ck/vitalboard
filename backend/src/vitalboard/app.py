@@ -62,7 +62,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
 
 def _serve_frontend(app: FastAPI, root: Path) -> None:
-    @app.get("/{path:path}", include_in_schema=False)
+    @app.get("/{path:path}", include_in_schema=False, response_model=None)
     def frontend(path: str) -> FileResponse | JSONResponse:
         file = (root / path).resolve()
         if file.is_relative_to(root) and file.is_file():
