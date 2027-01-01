@@ -107,13 +107,15 @@ async def rebuild_daily(
     current: date | None = None
     samples: list[Sample] = []
     stream = await db.stream(query)
-    async for start_at, end_at, value, source_id, kind, low, high in stream:
-        day = day_of(aggregation, start_at, tz)
-        if day != current:
-            if current is not None:
-                finish(current, samples)
-            current, samples = day, []
-        samples.append(Sample(start_at, end_at, value, source_id, SourceKind(kind), low, high))
+    # In Blöcken: Jeder einzelne await je Zeile wäre teurer als die Rechnung selbst.
+    async for partition in stream.partitions():
+        for start_at, end_at, value, source_id, kind, low, high in partition:
+            day = day_of(aggregation, start_at, tz)
+            if day != current:
+                if current is not None:
+                    finish(current, samples)
+                current, samples = day, []
+            samples.append(Sample(start_at, end_at, value, source_id, SourceKind(kind), low, high))
     if current is not None:
         finish(current, samples)
 

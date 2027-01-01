@@ -28,7 +28,7 @@ Groß- und Kleinschreibung):
 
 | Spalte | Typ | Hinweis |
 |---|---|---|
-| user_id | integer, FK users | |
+| user_id | integer | **ohne** Fremdschlüssel (Tempo beim Import); gelöscht wird über `source_id` |
 | metric | varchar(40) | `Metric.id` |
 | start_at, end_at | timestamptz | gleich bei Einzelmessungen |
 | source_id | integer, FK sources, CASCADE | |

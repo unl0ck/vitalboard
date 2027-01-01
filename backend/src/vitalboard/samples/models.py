@@ -30,9 +30,9 @@ class SampleRecord(Base):
         ),
     )
 
-    user_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
-    )
+    # Bewusst ohne Fremdschlüssel auf users: Gelöscht wird über source_id, und jede
+    # zusätzliche Prüfung kostet beim Import Millionen einzelner Abfragen.
+    user_id: Mapped[int] = mapped_column(primary_key=True)
     metric: Mapped[str] = mapped_column(String(40), primary_key=True)
     start_at: Mapped[datetime] = mapped_column(primary_key=True)
     end_at: Mapped[datetime] = mapped_column(primary_key=True)
