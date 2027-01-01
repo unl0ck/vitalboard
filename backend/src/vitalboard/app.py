@@ -13,7 +13,9 @@ from vitalboard.db import Db, get_engine
 from vitalboard.imports import data
 from vitalboard.imports import router as imports
 from vitalboard.metrics import router as metrics
+from vitalboard.samples import router as samples
 from vitalboard.web import SecurityMiddleware
+from vitalboard.workouts import router as workouts
 
 health = APIRouter(tags=["system"])
 
@@ -33,6 +35,8 @@ API_ROUTERS = [
     metrics.router,
     imports.router,
     data.router,
+    samples.router,
+    workouts.router,
 ]
 
 

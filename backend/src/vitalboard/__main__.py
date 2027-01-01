@@ -7,8 +7,11 @@ import logging
 import uvicorn
 from alembic import command
 from alembic.config import Config
+from sqlalchemy import select
 
+from vitalboard import demo
 from vitalboard.accounts import service
+from vitalboard.accounts.models import User
 from vitalboard.config import get_settings
 from vitalboard.db import get_engine, get_sessionmaker
 from vitalboard.imports.worker import work_forever
@@ -44,6 +47,22 @@ async def rebuild() -> int:
         await get_engine().dispose()
 
 
+async def fill_demo(username: str) -> str:
+    try:
+        async with get_sessionmaker()() as db:
+            user_id = await db.scalar(select(User.id).where(User.username == username.lower()))
+            if user_id is None:
+                return "Dieses Konto gibt es nicht"
+            try:
+                await demo.fill(db, user_id, get_settings().tz)
+            except ValueError as error:
+                return str(error)
+            await db.commit()
+            return "Beispieldaten angelegt"
+    finally:
+        await get_engine().dispose()
+
+
 def serve() -> None:
     settings = get_settings()
     migrate()
@@ -67,6 +86,8 @@ def main() -> None:
     commands.add_parser("migrate", help="Nur die Datenbank aktualisieren")
     commands.add_parser("rebuild", help="Alle Tageswerte neu berechnen")
     commands.add_parser("worker", help="Hochgeladene Dateien einlesen")
+    example = commands.add_parser("demo", help="Leeres Konto mit Beispieldaten füllen")
+    example.add_argument("username")
     invite = commands.add_parser("invite", help="Einladungslink erzeugen")
     invite.add_argument("--admin", action="store_true")
     args = parser.parse_args()
@@ -78,6 +99,8 @@ def main() -> None:
     elif args.command == "worker":
         logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
         asyncio.run(work_forever())
+    elif args.command == "demo":
+        print(asyncio.run(fill_demo(args.username)))
     elif args.command == "rebuild":
         print(f"{asyncio.run(rebuild())} Reihen neu berechnet")
     else:

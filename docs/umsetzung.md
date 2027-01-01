@@ -125,23 +125,23 @@ Reihenfolge: M2.1 und M2.2 kommen vor M1, weil M1.3 die Schlaf-Definition brauch
 
 ## M4 · Lesen
 
-- [ ] **M4.1 Übersicht**: `samples/router.py`, `samples/series.py`
+- [x] **M4.1 Übersicht**: `samples/router.py`, `samples/series.py`
   - Lesen: `referenz/api.md`, „GET /overview“
   - Tests: leeres Konto · nur vorhandene Messgrößen · heutiger Tag fehlt im Durchschnitt bei `SUM` · fremde Daten unsichtbar.
 
-- [ ] **M4.2 Zeitreihen**
+- [x] **M4.2 Zeitreihen**
   - Lesen: `referenz/api.md`, „series“ **ganz**
   - Schritte: Zeitraum und Abschnitte in einer reinen Funktion `window(range, end) -> Window` berechnen und getrennt testen.
   - Tests: alle fünf Zeiträume · Jahr über den Jahreswechsel · Schaltjahr · Tage ohne Daten fehlen · `previous_end` und `next_end` ·
     Ende in der Zukunft 422 · Schlaf mit `segments` · Tag der Zeitumstellung mit 23 Stunden.
 
-- [ ] **M4.3 Einträge und Blutdruck**
+- [x] **M4.3 Einträge und Blutdruck**
   - Tests: anlegen, sehen, löschen · importierte Werte lassen sich nicht löschen · Messgröße ohne `manual` 422 · unplausibler Wert 422 ·
     Tageswert stimmt nach jedem Schritt.
 
-- [ ] **M4.4 Trainings lesen**: `workouts/router.py`. Tests: Blättern, fremdes Training 404.
+- [x] **M4.4 Trainings lesen**: `workouts/router.py`. Tests: Blättern, fremdes Training 404.
 
-- [ ] **M4.5 Beispieldaten**: Befehl `vitalboard demo <benutzername>` füllt ein **leeres** Konto mit 400 Tagen glaubhafter, erfundener
+- [x] **M4.5 Beispieldaten**: Befehl `vitalboard demo <benutzername>` füllt ein **leeres** Konto mit 400 Tagen glaubhafter, erfundener
   Daten für alle Messgrößen (fester Zufallsstartwert). Bricht ab, wenn das Konto schon Daten hat.
 
 ## M5 · Oberfläche I
