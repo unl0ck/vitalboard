@@ -10,6 +10,8 @@ from vitalboard.accounts import admin
 from vitalboard.accounts import router as accounts
 from vitalboard.config import Settings, get_settings
 from vitalboard.db import Db, get_engine
+from vitalboard.imports import data
+from vitalboard.imports import router as imports
 from vitalboard.metrics import router as metrics
 from vitalboard.web import SecurityMiddleware
 
@@ -23,7 +25,15 @@ async def healthcheck(db: Db) -> dict[str, str]:
 
 
 # Jedes Modul bringt seinen Router mit. Ein neues Modul wird nur hier eingetragen.
-API_ROUTERS = [health, accounts.auth, accounts.me, admin.router, metrics.router]
+API_ROUTERS = [
+    health,
+    accounts.auth,
+    accounts.me,
+    admin.router,
+    metrics.router,
+    imports.router,
+    data.router,
+]
 
 
 @asynccontextmanager

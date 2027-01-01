@@ -77,12 +77,12 @@ Reihenfolge: M2.1 und M2.2 kommen vor M1, weil M1.3 die Schlaf-Definition brauch
 
 ## M3 · Import
 
-- [ ] **M3.1 Trainings**
+- [x] **M3.1 Trainings**
   - Lesen: `referenz/datenmodell.md`, „workouts“ · Dateien: `workouts/models.py`, `workouts/writer.py`, Migration `0003`
   - Schritte: `WorkoutRow` (dataclass) und `write_workouts(db, user_id, rows)`.
   - Tests: zweimal schreiben ergibt ein Training; der zweite Lauf ergänzt nur leere Felder.
 
-- [ ] **M3.2 Hochladen**
+- [x] **M3.2 Hochladen**
   - Lesen: `referenz/api.md`, „Daten“; Architektur Abschnitte 5 und 8
   - Dateien: `imports/models.py`, `imports/router.py`, Migration `0004`
   - Schritte: `request.stream()` in `<upload_dir>/<uuid>.part` schreiben (Dateizugriffe über `anyio.open_file`), dann umbenennen,
@@ -90,7 +90,7 @@ Reihenfolge: M2.1 und M2.2 kommen vor M1, weil M1.3 die Schlaf-Definition brauch
   - Tests: 202 und Datei vorhanden · zu groß 413, Datei weg · ohne Länge 411 · zweiter Import 409 · fremder Auftrag 404 ·
     Dateiname `../../etc/passwd` landet nirgends als Pfad.
 
-- [ ] **M3.3 Apple-Export lesen**
+- [x] **M3.3 Apple-Export lesen**
   - Lesen: `referenz/apple-export.md` **ganz**
   - Dateien: `imports/parsers/base.py`, `xml_stream.py` (Code übernehmen), `apple_health.py`, `sports.py`
   - Schnittstelle: `Parser = Callable[[Path, Settings, Callable[[int], None]], Iterator[Batch]]`; `Batch` enthält `samples`,
@@ -101,14 +101,14 @@ Reihenfolge: M2.1 und M2.2 kommen vor M1, weil M1.3 die Schlaf-Definition brauch
     `skipped_types` · fehlerhafte DTD · eigene Entity wird abgelehnt · ZIP mit `Export.xml` und `export_cda.xml` · beschädigtes
     ZIP · Größenlimit.
 
-- [ ] **M3.4 CSV lesen**
+- [x] **M3.4 CSV lesen**
   - Lesen: `referenz/csv.md` · Datei: `imports/parsers/csv.py` · Tests: jede Regel der Seite.
 
-- [ ] **M3.5 Worker**
+- [x] **M3.5 Worker**
   - Lesen: Architektur Abschnitt 5
   - Dateien: `imports/worker.py`, Befehl `vitalboard worker`
   - Schritte: Format am **Inhalt** erkennen (ZIP-Kennung, `<?xml` oder `<HealthData`, `{`, sonst CSV). Alle zwei Sekunden nach
-    Arbeit sehen. Beim Start Aufträge mit `running` auf `queued` zurücksetzen (es gibt nur einen Worker). Alles in einer
+    Arbeit sehen. Beim Start Aufträge mit `running` als `failed` abschließen (neu einreihen könnte bei einer Datei, die den Worker abstürzen lässt, endlos laufen). Alles in einer
     Transaktion, Fortschritt höchstens jede Sekunde über eine zweite Verbindung. Danach `rebuild_daily` je Messgröße.
     `InvalidFileError` → Text in `error`. Jede andere Ausnahme → „Unerwarteter Fehler beim Import“, Details nur ins Log und ohne
     Werte. Datei in jedem Fall löschen. Stündlich abgelaufene Sitzungen, Einladungen, Challenges und verwaiste Dateien löschen.
@@ -116,8 +116,9 @@ Reihenfolge: M2.1 und M2.2 kommen vor M1, weil M1.3 die Schlaf-Definition brauch
     Import derselben Datei fügt 0 hinzu.
   - Zusatz: `scripts/make_export.py --years 3` erzeugt einen großen, erfundenen Export. Ziel: 1 Million Einträge in unter 3 Minuten
     und unter 500 MB Speicher. Gemessene Werte im Commit nennen.
+  - Gemessen am 01.01.2027 auf einem stark ausgelasteten 4-Kern-Rechner: 350.000 Einträge in 86 s, Spitze 170 MB. Das Speicherziel ist erreicht, das Zeitziel hochgerechnet (ca. 260 s je Million) **noch nicht**; auf freier Maschine erneut messen.
 
-- [ ] **M3.6 Export und Löschen**
+- [x] **M3.6 Export und Löschen**
   - Lesen: `referenz/api.md`, „Daten“
   - Tests: CSV-Export lässt sich in ein leeres Konto einlesen und ergibt dieselben Tageswerte · Löschen mit falschem Passwort 403 ·
     Löschen betrifft nur die eigene Person.

@@ -1,6 +1,7 @@
 """Tests laufen gegen ein echtes PostgreSQL, siehe scripts/test-db.sh."""
 
 import os
+import tempfile
 from collections.abc import Iterator
 from urllib.parse import urlsplit
 
@@ -16,6 +17,7 @@ URL = os.environ.setdefault(
 if not urlsplit(URL).path.endswith("_test"):
     raise RuntimeError("Tests leeren die Datenbank: Der Name muss auf _test enden")
 os.environ["VITALBOARD_PUBLIC_URL"] = "http://localhost:8000"
+os.environ["VITALBOARD_UPLOAD_DIR"] = tempfile.mkdtemp(prefix="vitalboard-test-")
 
 from vitalboard.__main__ import migrate  # noqa: E402
 from vitalboard.accounts import service  # noqa: E402
