@@ -1,8 +1,8 @@
 """Der einzige Weg, Messwerte zu speichern. Zweimal schreiben schadet nie."""
 
 from collections.abc import Sequence
-from dataclasses import dataclass, field
-from datetime import UTC, datetime, timedelta
+from dataclasses import asdict, dataclass, field
+from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy import select, text, tuple_
 from sqlalchemy.dialects.postgresql import insert
@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from vitalboard.metrics.registry import all_metrics
 from vitalboard.samples.aggregation import SourceKind
-from vitalboard.samples.models import Source
+from vitalboard.samples.models import DailyRecord, Source
 
 STAGING = """
 CREATE TEMP TABLE IF NOT EXISTS staging (
@@ -107,10 +107,11 @@ def _clean(rows: Sequence[SampleRow], *, replace: bool) -> list[SampleRow]:
     return list(kept.values())
 
 
-async def _source_ids(
-    db: AsyncSession, user_id: int, rows: Sequence[SampleRow]
+async def source_ids(
+    db: AsyncSession, user_id: int, sources: set[tuple[str, SourceKind]]
 ) -> dict[tuple[str, str], int]:
-    wanted = sorted({(row.source_name[:120], str(row.source_kind)) for row in rows})
+    """Legt fehlende Quellen an und liefert die ID je (Name, Art)."""
+    wanted = sorted((name[:120], str(kind)) for name, kind in sources)
     await db.execute(
         insert(Source)
         .values([{"user_id": user_id, "name": n, "kind": k} for n, k in wanted])
@@ -124,6 +125,45 @@ async def _source_ids(
     return {(name, kind): ident for name, kind, ident in found}
 
 
+@dataclass(frozen=True, slots=True)
+class RingsRow:
+    day: date
+    move: float
+    move_goal: float
+    exercise: float
+    exercise_goal: float
+    stand: float
+    stand_goal: float
+
+
+async def write_rings(db: AsyncSession, user_id: int, rows: Sequence[RingsRow]) -> None:
+    """Ringe sind fertige Tageswerte von Apple und gehen direkt nach daily."""
+    low, high = all_metrics()["activity_rings"].valid
+    values = {
+        row.day: {
+            "user_id": user_id,
+            "metric": "activity_rings",
+            "day": row.day,
+            "value": row.move,
+            "low": row.move,
+            "high": row.move,
+            "count": 1,
+            "extra": {k: v for k, v in asdict(row).items() if k != "day"},
+        }
+        for row in rows
+        if low <= row.move <= high
+    }
+    if not values:
+        return
+    statement = insert(DailyRecord).values(list(values.values()))
+    await db.execute(
+        statement.on_conflict_do_update(
+            index_elements=["user_id", "metric", "day"],
+            set_={name: statement.excluded[name] for name in ("value", "low", "high", "extra")},
+        )
+    )
+
+
 async def write_samples(
     db: AsyncSession, user_id: int, rows: Sequence[SampleRow], *, replace: bool = False
 ) -> WriteResult:
@@ -131,7 +171,7 @@ async def write_samples(
     cleaned = _clean(rows, replace=replace)
     if not cleaned:
         return result
-    sources = await _source_ids(db, user_id, cleaned)
+    sources = await source_ids(db, user_id, {(r.source_name, r.source_kind) for r in cleaned})
     await db.execute(text(STAGING))
     await db.execute(text(CLEAR))
 
