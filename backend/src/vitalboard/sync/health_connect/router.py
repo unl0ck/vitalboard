@@ -1,6 +1,7 @@
 """Die Schnittstelle von HealthLog Sync, siehe docs/referenz/sync-android.md."""
 
 import hashlib
+import logging
 import re
 import zlib
 from datetime import UTC, datetime, time, timedelta
@@ -33,6 +34,7 @@ RENEW_DAYS = 30
 HISTORY_DAYS = 90
 KEY = re.compile(r"^[A-Za-z0-9_\-:.]{8,128}$")
 batches = Throttle(window_seconds=60)
+log = logging.getLogger("vitalboard.sync")
 
 
 def _limit(counter: Throttle, key: str, limit: int) -> None:
@@ -114,6 +116,7 @@ async def pair(request: Request, db: Db, ip: ClientIp) -> dict[str, Any]:
         expires_at=expires,
     )
     await db.delete(code)
+    log.info("HealthLog Sync gekoppelt: Gerät %r, App %s", data.deviceModel[:60], data.appVersion)
     return ok(
         {
             "token": secret,
@@ -205,5 +208,6 @@ async def batch(
     await db.execute(
         delete(IdempotencyKey).where(IdempotencyKey.created_at < now() - timedelta(hours=24))
     )
+    log.info("HealthLog Sync: %s Einträge angenommen, %s insgesamt", result["accepted"], items)
     db.add(IdempotencyKey(token_id=token.id, key=key, body_hash=body_hash, response=result))
     return ok(result)

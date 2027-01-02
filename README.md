@@ -79,6 +79,20 @@ Unter „Daten“ → „Verbundene Apps“:
 
 Die **HealthLog-iPhone-App** wird nicht unterstützt.
 
+### Logs und OpenTelemetry
+
+Je Anfrage steht eine Zeile im Log: Methode, Adresse, Status, Dauer, Herkunft, App-Kennung und bei
+Ablehnung der Grund. Inhalte, Passwörter, Tokens und Gesundheitswerte werden nicht geschrieben.
+
+```sh
+docker compose logs -f app                                   # live
+docker compose exec app tail -f /data/logs/vitalboard.log    # bleibt über Updates erhalten
+docker compose logs https                                    # gescheiterte HTTPS-Verbindungen
+```
+
+Mit `VITALBOARD_OTEL_ENDPOINT=http://<collector>:4318` gehen Traces und Logs zusätzlich per OTLP/HTTP
+an einen OpenTelemetry-Collector.
+
 ### Update
 
 ```sh

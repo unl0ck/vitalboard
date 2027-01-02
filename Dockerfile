@@ -17,7 +17,7 @@ RUN uv sync --locked --no-dev --no-editable
 FROM python:3.14-slim
 COPY --from=api /app/.venv /app/.venv
 COPY --from=web /web/dist /app/web
-RUN install -d -o 1000 -g 1000 /data/uploads
+RUN install -d -o 1000 -g 1000 /data/uploads /data/logs
 ENV PATH=/app/.venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     VITALBOARD_HOST=0.0.0.0 \

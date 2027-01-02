@@ -16,6 +16,7 @@ from uuid import UUID
 from anyio import to_thread
 from sqlalchemy import delete, func, select, update
 
+from vitalboard import observability
 from vitalboard.accounts.models import Invite, LoginSession, PasskeyChallenge
 from vitalboard.accounts.service import now
 from vitalboard.config import Settings, get_settings
@@ -153,10 +154,14 @@ async def run_next(settings: Settings) -> bool:
         return False
 
     job_id, user_id = claimed
+    log.info("Import %s gestartet", job_id)
     path = settings.upload_dir / str(job_id)
     try:
-        await _import(job_id, user_id, path, settings)
+        with observability.tracer.start_as_current_span("import"):
+            await _import(job_id, user_id, path, settings)
+        log.info("Import %s fertig", job_id)
     except InvalidFileError as error:
+        log.warning("Import %s abgelehnt: %s", job_id, error)
         await _fail(job_id, str(error))
     except Exception as error:
         # Nur die Art des Fehlers: Die Meldung könnte Gesundheitswerte enthalten.

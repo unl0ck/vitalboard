@@ -18,6 +18,10 @@ class Settings(BaseSettings):
     public_url: str = "http://localhost:8000"
     upload_dir: Path = Path("uploads")
     static_dir: Path | None = None
+    # Zusätzlich zur Konsole in rotierende Dateien schreiben.
+    log_dir: Path | None = None
+    # OTLP/HTTP-Ziel, zum Beispiel http://collector:4318. Leer: aus.
+    otel_endpoint: str = ""
     timezone: str = "Europe/Berlin"
 
     host: str = "127.0.0.1"

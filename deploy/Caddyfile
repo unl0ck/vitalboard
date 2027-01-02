@@ -5,9 +5,21 @@
 	skip_install_trust
 	# Bei einer IP-Adresse schickt der Browser keinen Servernamen mit.
 	default_sni {$HTTPS_HOST}
+	# Gescheiterte TLS-Verbindungen (etwa unbekanntes Zertifikat) sichtbar machen.
+	log handshake {
+		include http.stdlib
+		level DEBUG
+	}
 }
 
 https://{$HTTPS_HOST} {
 	tls internal
+	log {
+		format filter {
+			# Ohne Abfrageparameter und Anmeldedaten.
+			request>uri regexp \?.* ""
+			request>headers delete
+		}
+	}
 	reverse_proxy app:8000
 }

@@ -14,6 +14,7 @@ from vitalboard.imports import data
 from vitalboard.imports import router as imports
 from vitalboard.insights import router as insights
 from vitalboard.metrics import router as metrics
+from vitalboard.observability import RequestLog
 from vitalboard.samples import router as samples
 from vitalboard.sync import apps_router
 from vitalboard.sync.freereps import router as freereps
@@ -60,6 +61,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         title="Vitalboard", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None
     )
     app.add_middleware(SecurityMiddleware, https=settings.secure)
+    # Zuletzt hinzugefügt heißt ganz außen: Auch abgelehnte Anfragen werden erfasst.
+    app.add_middleware(RequestLog)
     app.add_exception_handler(
         health_connect_errors.HealthConnectError, health_connect_errors.handle
     )

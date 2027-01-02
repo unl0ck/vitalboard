@@ -99,6 +99,7 @@ frontend/src/
 | Daten im Browser | TanStack Query, `openapi-fetch` | Typen kommen aus der API |
 | Router | React Router | |
 | QR-Code | `qrcode-generator` | Koppeln von HealthLog Sync, ohne fremden Dienst |
+| Logging | `logging`, OpenTelemetry SDK mit OTLP/HTTP | eigene Spans ohne Abfrageparameter und Inhalte |
 | Symbole | `lucide-react` | freie Lizenz; Apples SF Symbols sind im Web nicht erlaubt |
 | Diagramme | eigene SVG-Komponenten | volle Kontrolle, klein, barrierefrei |
 | Prüfen | ruff, mypy, pytest · Biome, Vitest, Playwright | |

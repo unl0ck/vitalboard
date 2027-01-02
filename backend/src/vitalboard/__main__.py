@@ -9,7 +9,7 @@ from alembic import command
 from alembic.config import Config
 from sqlalchemy import select
 
-from vitalboard import demo
+from vitalboard import demo, observability
 from vitalboard.accounts import service
 from vitalboard.accounts.models import User
 from vitalboard.config import get_settings
@@ -77,6 +77,8 @@ def serve() -> None:
             f"Noch kein Konto vorhanden. Lege das erste unter {settings.public_url} an.",
             flush=True,
         )
+    shutdown = observability.configure(settings, "vitalboard")
+    logging.getLogger("vitalboard").info("Server startet, öffentlich unter %s", settings.public_url)
     uvicorn.run(
         "vitalboard.app:create_app",
         factory=True,
@@ -85,7 +87,11 @@ def serve() -> None:
         proxy_headers=True,
         forwarded_allow_ips=settings.trusted_proxies,
         server_header=False,
+        # Eigene Zeilen statt der Zugriffsliste von uvicorn.
+        access_log=False,
+        log_config=None,
     )
+    shutdown()
 
 
 def main() -> None:
@@ -106,8 +112,11 @@ def main() -> None:
     elif args.command == "migrate":
         migrate()
     elif args.command == "worker":
-        logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-        asyncio.run(work_forever())
+        shutdown = observability.configure(get_settings(), "vitalboard-worker")
+        try:
+            asyncio.run(work_forever())
+        finally:
+            shutdown()
     elif args.command == "demo":
         print(asyncio.run(fill_demo(args.username)))
     elif args.command == "rebuild":

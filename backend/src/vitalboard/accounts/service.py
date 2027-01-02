@@ -1,4 +1,5 @@
 import hashlib
+import logging
 import secrets
 from datetime import UTC, datetime, timedelta
 
@@ -12,6 +13,7 @@ from vitalboard.accounts.models import Invite, LoginSession, User
 from vitalboard.accounts.throttle import throttle
 from vitalboard.config import Settings
 
+log = logging.getLogger("vitalboard.auth")
 hasher = PasswordHash.recommended()  # Argon2id
 # Wird bei unbekannten Namen geprüft, damit die Antwortzeit nichts verrät.
 _DUMMY_HASH = hasher.hash(secrets.token_urlsafe())
@@ -41,8 +43,13 @@ async def verify_login(db: AsyncSession, username: str, password: str, ip: str) 
     )
     if user is None or not valid or not user.is_active:
         throttle.fail(limits)
+        why = (
+            "unbekannt" if user is None else "gesperrt" if not user.is_active else "Passwort falsch"
+        )
+        log.warning("Anmeldung abgelehnt: Konto %r (%s) von %s", username[:40], why, ip)
         raise HTTPException(401, "Benutzername oder Passwort ist falsch")
     throttle.reset(pair)
+    log.info("Anmeldung: Konto %r von %s", username, ip)
     if new_hash:
         user.password_hash = new_hash
     return user

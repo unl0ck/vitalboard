@@ -11,10 +11,13 @@ x-app: &app
     VITALBOARD_PUBLIC_URL: "${VITALBOARD_PUBLIC_URL:-http://localhost:8000}"
     VITALBOARD_TRUSTED_PROXIES: "${VITALBOARD_TRUSTED_PROXIES:-127.0.0.1}"
     VITALBOARD_MIN_PASSWORD_LENGTH: "${VITALBOARD_MIN_PASSWORD_LENGTH:-8}"
+    VITALBOARD_LOG_DIR: /data/logs
+    VITALBOARD_OTEL_ENDPOINT: "${VITALBOARD_OTEL_ENDPOINT:-}"
     VITALBOARD_TIMEZONE: "${VITALBOARD_TIMEZONE:-Europe/Berlin}"
     VITALBOARD_MAX_UPLOAD_MB: "${VITALBOARD_MAX_UPLOAD_MB:-2048}"
   volumes:
     - uploads:/data/uploads
+    - logs:/data/logs
   read_only: true
   tmpfs:
     - /tmp
@@ -73,3 +76,4 @@ services:
 volumes:
   db:
   uploads:
+  logs:

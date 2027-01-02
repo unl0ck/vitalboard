@@ -2,6 +2,7 @@
 
 import base64
 import hashlib
+import logging
 import secrets
 import zlib
 from typing import Annotated, Any
@@ -34,6 +35,7 @@ PER_MINUTE = 120
 CLIENT_HEADER = "x-freereps-client"
 IOS_APP = "freereps-ios"
 requests = Throttle(window_seconds=60)
+log = logging.getLogger("vitalboard.sync")
 
 # Was FreeReps senden kann, wir aber nicht kennen. Die App liest es dann gar nicht erst.
 UNSUPPORTED = """
@@ -178,6 +180,13 @@ async def ingest(request: Request, token: App, db: Db, settings: Config) -> dict
 
     received = sum(len(m.data) for m in payload.data.metrics)
     added = sum(written.added.values())
+    log.info(
+        "iPhone-Abgleich: %s Messwerte erhalten, %s neu, %s abgelehnt, %s Trainings neu",
+        received,
+        added,
+        mapped.rejected,
+        workouts,
+    )
     return {
         "metrics_received": received,
         "metrics_inserted": added,
@@ -220,6 +229,7 @@ async def login_token(data: TokenRequest, db: Db) -> dict[str, str]:
     await db.refresh(token, ["user"])
     if not token.user.is_active:
         raise SyncError(403, "account disabled")
+    log.info("FreeReps angemeldet: Konto %r", token.user.username)
     return {"token": secret, "login": token.user.username, "display_name": token.user.display_name}
 
 
