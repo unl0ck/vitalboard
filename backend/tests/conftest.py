@@ -26,6 +26,7 @@ from vitalboard.app import create_app  # noqa: E402
 from vitalboard.config import get_settings  # noqa: E402
 from vitalboard.db import get_engine, get_sessionmaker  # noqa: E402
 from vitalboard.models import Base  # noqa: E402
+from vitalboard.sync.health_connect.router import batches  # noqa: E402
 
 PASSWORD = "korrekt-pferd-batterie"
 engine = create_engine(URL)
@@ -47,6 +48,7 @@ def clean(schema: None) -> None:
     with engine.begin() as db:
         db.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
     throttle._failures.clear()
+    batches._failures.clear()
 
 
 @pytest.fixture

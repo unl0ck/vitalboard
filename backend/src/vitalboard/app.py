@@ -15,6 +15,9 @@ from vitalboard.imports import router as imports
 from vitalboard.insights import router as insights
 from vitalboard.metrics import router as metrics
 from vitalboard.samples import router as samples
+from vitalboard.sync import apps_router
+from vitalboard.sync.health_connect import errors as health_connect_errors
+from vitalboard.sync.health_connect import router as health_connect
 from vitalboard.web import SecurityMiddleware
 from vitalboard.workouts import router as workouts
 
@@ -39,6 +42,8 @@ API_ROUTERS = [
     samples.router,
     workouts.router,
     insights.router,
+    apps_router.router,
+    health_connect.router,
 ]
 
 
@@ -54,6 +59,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         title="Vitalboard", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None
     )
     app.add_middleware(SecurityMiddleware, https=settings.secure)
+    app.add_exception_handler(
+        health_connect_errors.HealthConnectError, health_connect_errors.handle
+    )
     api = APIRouter(prefix="/api")
     for router in API_ROUTERS:
         api.include_router(router)
