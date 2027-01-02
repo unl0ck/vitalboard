@@ -65,6 +65,7 @@ function Appearance() {
 
 function Password() {
   const client = useQueryClient();
+  const minimum = useConfig().data?.min_password_length ?? 8;
   const change = useMutation({
     mutationFn: (body: { current_password: string; new_password: string }) =>
       unwrap(api.POST("/api/me/password", { body })),
@@ -93,7 +94,7 @@ function Password() {
           name="next"
           type="password"
           autoComplete="new-password"
-          minLength={12}
+          minLength={minimum}
           required
         />
         <ErrorText error={change.error} />

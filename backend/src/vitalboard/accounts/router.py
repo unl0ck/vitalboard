@@ -48,7 +48,11 @@ def set_cookie(response: Response, token: str, settings: Settings) -> None:
 
 @auth.get("/config")
 async def config(db: Db, settings: Config) -> AppConfig:
-    return AppConfig(passkeys=settings.passkeys_available, setup=not await service.user_count(db))
+    return AppConfig(
+        passkeys=settings.passkeys_available,
+        setup=not await service.user_count(db),
+        min_password_length=settings.min_password_length,
+    )
 
 
 @auth.post("/setup", status_code=201)

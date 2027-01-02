@@ -4,7 +4,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
-from pydantic import SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     # Adressen von Reverse-Proxys, deren X-Forwarded-*-Header geglaubt wird.
     trusted_proxies: str = "127.0.0.1"
 
+    # Kürzer ist bequemer, aber leichter zu erraten.
+    min_password_length: int = Field(default=8, ge=4, le=128)
     session_days: int = 30
     session_idle_days: int = 14
     invite_hours: int = 72

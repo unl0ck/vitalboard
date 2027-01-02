@@ -719,6 +719,8 @@ export interface components {
             passkeys: boolean;
             /** Setup */
             setup: boolean;
+            /** Min Password Length */
+            min_password_length: number;
         };
         /** AppOut */
         AppOut: {

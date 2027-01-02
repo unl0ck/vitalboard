@@ -76,14 +76,15 @@ function NewAccountFields() {
 }
 
 function PasswordInput() {
+  const minimum = useConfig().data?.min_password_length ?? 8;
   return (
     <Field
       label="Passwort"
       name="password"
       type="password"
       autoComplete="new-password"
-      minLength={12}
-      hint="Mindestens 12 Zeichen. Ein Satz ist besser als Sonderzeichen."
+      minLength={minimum}
+      hint={`Mindestens ${minimum} Zeichen. Ein Satz ist besser als Sonderzeichen.`}
       required
     />
   );

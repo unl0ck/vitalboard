@@ -4,6 +4,8 @@ from uuid import UUID
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 
+from vitalboard.config import get_settings
+
 Username = Annotated[
     str,
     StringConstraints(
@@ -14,13 +16,14 @@ DisplayName = Annotated[str, StringConstraints(strip_whitespace=True, min_length
 
 
 def _check_password(value: str) -> str:
-    if len(set(value)) < 5:
-        raise ValueError("Das Passwort ist zu einfach")
+    minimum = get_settings().min_password_length
+    if len(value) < minimum:
+        raise ValueError(f"Das Passwort braucht mindestens {minimum} Zeichen")
     return value
 
 
 # Länge schlägt Sonderzeichen-Regeln (NIST SP 800-63B).
-NewPassword = Annotated[str, Field(min_length=12, max_length=256), AfterValidator(_check_password)]
+NewPassword = Annotated[str, Field(max_length=256), AfterValidator(_check_password)]
 Password = Annotated[str, Field(min_length=1, max_length=256)]
 
 
@@ -32,6 +35,7 @@ class AppConfig(BaseModel):
     passkeys: bool
     # Noch kein Konto: Die Startseite legt dann das erste an.
     setup: bool
+    min_password_length: int
 
 
 class SetupIn(BaseModel):

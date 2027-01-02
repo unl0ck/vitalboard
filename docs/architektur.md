@@ -159,7 +159,7 @@ Rangfolge der Quellen: Stundensumme → Uhr → Handy → Sonstige. Handeinträg
 - Kein offenes Registrieren. Nur solange es **kein** Konto gibt, legt die Startseite das erste an; es ist
   immer Admin. Alle weiteren entstehen über Einmal-Links, die nach 72 Stunden ablaufen. Das Token steht
   hinter `#` und gelangt so in kein Proxy-Log.
-- Passwörter ab 12 Zeichen, Argon2id. Passkeys mit Pflicht zur Nutzerprüfung (Face ID, PIN).
+- Passwörter ab 8 Zeichen (`VITALBOARD_MIN_PASSWORD_LENGTH`, 4 bis 128), Argon2id. Passkeys mit Pflicht zur Nutzerprüfung (Face ID, PIN).
 - Sitzungen liegen auf dem Server und sind einzeln widerrufbar. Gespeichert wird nur der Hash.
   Cookie: `__Host-`, `HttpOnly`, `Secure`, `SameSite=Strict`.
 - Schreibende Aufrufe von fremden Seiten werden an `Sec-Fetch-Site` und `Origin` erkannt.

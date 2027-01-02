@@ -1,7 +1,9 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from tests.conftest import PASSWORD
 from tests.helpers import new_token, sign_in, sign_up
+from vitalboard.config import get_settings
 
 
 def test_health_and_security_headers(app_client: TestClient) -> None:
@@ -168,3 +170,14 @@ def test_first_account_via_plain_invite_is_admin_too(app_client: TestClient) -> 
     app_client.cookies.clear()
     sign_up(app_client, "ben")
     assert app_client.get("/api/me").json()["is_admin"] is False
+
+
+def test_password_length_is_configurable(
+    app_client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert app_client.get("/api/auth/config").json()["min_password_length"] == 8
+    body = {"username": "anna", "display_name": "Anna", "password": "kurz123"}
+    assert app_client.post("/api/auth/setup", json=body).status_code == 422
+    monkeypatch.setattr(get_settings(), "min_password_length", 4)
+    assert app_client.post("/api/auth/setup", json=body | {"password": "abc"}).status_code == 422
+    assert app_client.post("/api/auth/setup", json=body | {"password": "1234"}).status_code == 201
