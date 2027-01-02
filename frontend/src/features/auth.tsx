@@ -23,6 +23,72 @@ function Shell({ title, children }: { title: string; children: ReactNode }) {
 const field = (event: FormEvent<HTMLFormElement>, name: string) =>
   String(new FormData(event.currentTarget).get(name) ?? "");
 
+function Setup() {
+  const navigate = useNavigate();
+  const client = useQueryClient();
+  const create = useMutation({
+    mutationFn: (body: { username: string; display_name: string; password: string }) =>
+      unwrap(api.POST("/api/auth/setup", { body })),
+    onSuccess: () => {
+      client.clear();
+      void navigate("/", { replace: true });
+    },
+  });
+  return (
+    <Shell title="Willkommen">
+      <p className="text-ink-2">Lege das erste Konto an. Es verwaltet die weiteren Nutzer.</p>
+      <form
+        className="space-y-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          create.mutate({
+            display_name: field(event, "display_name"),
+            username: field(event, "username"),
+            password: field(event, "password"),
+          });
+        }}
+      >
+        <NewAccountFields />
+        <PasswordInput />
+        <ErrorText error={create.error} />
+        <Button type="submit" variant="primary" className="w-full" disabled={create.isPending}>
+          Konto anlegen
+        </Button>
+      </form>
+    </Shell>
+  );
+}
+
+function NewAccountFields() {
+  return (
+    <>
+      <Field label="Dein Name" name="display_name" autoComplete="name" required />
+      <Field
+        label="Benutzername"
+        name="username"
+        autoComplete="username"
+        pattern="[a-zA-Z0-9][a-zA-Z0-9._\-]{1,39}"
+        hint="2 bis 40 Zeichen: Buchstaben, Ziffern, Punkt, Strich"
+        required
+      />
+    </>
+  );
+}
+
+function PasswordInput() {
+  return (
+    <Field
+      label="Passwort"
+      name="password"
+      type="password"
+      autoComplete="new-password"
+      minLength={12}
+      hint="Mindestens 12 Zeichen. Ein Satz ist besser als Sonderzeichen."
+      required
+    />
+  );
+}
+
 export function Login() {
   const config = useConfig();
   const navigate = useNavigate();
@@ -50,6 +116,8 @@ export function Login() {
     },
     onSuccess: done,
   });
+
+  if (config.data?.setup) return <Setup />;
 
   return (
     <Shell title="Vitalboard">
@@ -147,27 +215,9 @@ export function Invite() {
         {existing ? (
           <p className="text-ink-2">Für das Konto „{existing}“.</p>
         ) : (
-          <>
-            <Field label="Dein Name" name="display_name" autoComplete="name" required />
-            <Field
-              label="Benutzername"
-              name="username"
-              autoComplete="username"
-              pattern="[a-zA-Z0-9][a-zA-Z0-9._\-]{1,39}"
-              hint="2 bis 40 Zeichen: Buchstaben, Ziffern, Punkt, Strich"
-              required
-            />
-          </>
+          <NewAccountFields />
         )}
-        <Field
-          label="Passwort"
-          name="password"
-          type="password"
-          autoComplete="new-password"
-          minLength={12}
-          hint="Mindestens 12 Zeichen. Ein Satz ist besser als Sonderzeichen."
-          required
-        />
+        <PasswordInput />
         <ErrorText error={accept.error} />
         <Button type="submit" variant="primary" className="w-full" disabled={accept.isPending}>
           {existing ? "Passwort speichern" : "Konto anlegen"}

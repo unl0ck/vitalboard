@@ -156,9 +156,9 @@ Rangfolge der Quellen: Stundensumme → Uhr → Handy → Sonstige. Handeinträg
 
 **Bereits umgesetzt** (`accounts/`, `web.py`):
 
-- Kein offenes Registrieren. Konten entstehen nur über Einmal-Links, die nach 72 Stunden ablaufen.
-  Den ersten Admin-Link schreibt der Server beim Start ins Log. Das Token steht hinter `#` und
-  gelangt so in kein Proxy-Log.
+- Kein offenes Registrieren. Nur solange es **kein** Konto gibt, legt die Startseite das erste an; es ist
+  immer Admin. Alle weiteren entstehen über Einmal-Links, die nach 72 Stunden ablaufen. Das Token steht
+  hinter `#` und gelangt so in kein Proxy-Log.
 - Passwörter ab 12 Zeichen, Argon2id. Passkeys mit Pflicht zur Nutzerprüfung (Face ID, PIN).
 - Sitzungen liegen auf dem Server und sind einzeln widerrufbar. Gespeichert wird nur der Hash.
   Cookie: `__Host-`, `HttpOnly`, `Secure`, `SameSite=Strict`.

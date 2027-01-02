@@ -22,6 +22,7 @@ from vitalboard.accounts.schemas import (
     PasswordChange,
     PasswordConfirm,
     SessionOut,
+    SetupIn,
 )
 from vitalboard.accounts.throttle import throttle
 from vitalboard.config import Settings
@@ -46,8 +47,34 @@ def set_cookie(response: Response, token: str, settings: Settings) -> None:
 
 
 @auth.get("/config")
-async def config(settings: Config) -> AppConfig:
-    return AppConfig(passkeys=settings.passkeys_available)
+async def config(db: Db, settings: Config) -> AppConfig:
+    return AppConfig(passkeys=settings.passkeys_available, setup=not await service.user_count(db))
+
+
+@auth.post("/setup", status_code=201)
+async def setup(
+    data: SetupIn,
+    response: Response,
+    db: Db,
+    settings: Config,
+    user_agent: UserAgent = "",
+) -> MeOut:
+    """Das erste Konto, ohne Einladung. Es ist immer Admin."""
+    password_hash = await service.hash_password(data.password)
+    if not await service.is_first_account(db):
+        raise HTTPException(409, "Es gibt schon ein Konto. Bitte melde dich an.")
+    user = User(
+        username=data.username,
+        display_name=data.display_name,
+        password_hash=password_hash,
+        is_admin=True,
+    )
+    db.add(user)
+    # Links aus der Zeit vor dem ersten Konto sollen niemanden mehr zum Admin machen.
+    await db.execute(delete(Invite))
+    await db.flush()
+    set_cookie(response, await service.create_session(db, user, user_agent, settings), settings)
+    return MeOut.model_validate(user)
 
 
 @auth.post("/login")
@@ -136,7 +163,7 @@ async def accept_invite(
             username=data.username,
             display_name=data.display_name,
             password_hash=password_hash,
-            is_admin=invite.is_admin,
+            is_admin=await service.is_first_account(db) or invite.is_admin,
         )
         db.add(user)
     await db.delete(invite)

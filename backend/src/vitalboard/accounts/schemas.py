@@ -30,6 +30,14 @@ class Out(BaseModel):
 
 class AppConfig(BaseModel):
     passkeys: bool
+    # Noch kein Konto: Die Startseite legt dann das erste an.
+    setup: bool
+
+
+class SetupIn(BaseModel):
+    username: Username
+    display_name: DisplayName
+    password: NewPassword
 
 
 class LoginIn(BaseModel):

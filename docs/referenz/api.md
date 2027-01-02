@@ -8,7 +8,8 @@ Die TypeScript-Typen entstehen aus dem OpenAPI-Schema, nie von Hand.
 | Methode | Pfad | Zweck |
 |---|---|---|
 | GET | /health | Zustand für Docker |
-| GET | /auth/config | `{passkeys: bool}` |
+| GET | /auth/config | `{passkeys: bool, setup: bool}` |
+| POST | /auth/setup | erstes Konto ohne Einladung, immer Admin; danach 409 |
 | POST | /auth/login, /auth/logout | |
 | POST | /auth/passkey/options, /auth/passkey/login | Anmeldung mit Passkey |
 | POST | /auth/invite, /auth/invite/accept | Einladung oder neues Passwort |

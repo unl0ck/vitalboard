@@ -21,9 +21,13 @@ async function signIn(page: Page, name: string) {
 
 test.describe.configure({ mode: "serial" });
 
-test("invite, sign out, sign in and return to the page", async ({ page }) => {
-  await signUp(page, cli("invite", "--admin"), "Anna");
-  expect(page.url()).not.toContain("#");
+test("first account, sign out, sign in and return to the page", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Dein Name").fill("Anna");
+  await page.getByLabel("Benutzername").fill("anna");
+  await page.getByLabel("Passwort", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Konto anlegen" }).click();
+  await expect(page.getByRole("heading", { name: "Übersicht" })).toBeVisible();
   await page.goto("/profil");
   await page.getByRole("button", { name: "Abmelden", exact: true }).click();
   await expect(page.getByRole("button", { name: "Anmelden", exact: true })).toBeVisible();

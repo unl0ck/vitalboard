@@ -109,5 +109,11 @@ async def ensure_other_admin(db: AsyncSession, user: User) -> None:
         raise HTTPException(409, "Es muss mindestens ein aktiver Admin übrig bleiben")
 
 
+async def is_first_account(db: AsyncSession) -> bool:
+    """Sperrt bis zum Ende der Transaktion, damit nicht zwei gleichzeitig die ersten sind."""
+    await db.execute(select(func.pg_advisory_xact_lock(727002)))
+    return not await user_count(db)
+
+
 async def user_count(db: AsyncSession) -> int:
     return await db.scalar(select(func.count()).select_from(User)) or 0

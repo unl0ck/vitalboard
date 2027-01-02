@@ -19,10 +19,10 @@ Voraussetzung: Docker mit Compose.
 git clone https://github.com/unl0ck/vitalboard.git && cd vitalboard
 cp .env.example .env        # POSTGRES_PASSWORD setzen: openssl rand -hex 32
 docker compose up -d --build
-docker compose logs app     # hier steht der Link für das erste Admin-Konto
 ```
 
-Der Link gilt 72 Stunden. Ein neuer: `docker compose exec app vitalboard invite --admin`.
+Öffne dann die Adresse im Browser und lege das erste Konto an. Es ist Admin. Tu das gleich nach dem
+Start: Bis dahin kann es jede Person anlegen, die den Server erreicht.
 Weitere Personen lädst du in der Oberfläche unter „Nutzer“ ein.
 
 `VITALBOARD_PUBLIC_URL` muss die Adresse sein, die du im Browser eingibst.

@@ -24,12 +24,10 @@ def migrate() -> None:
     command.upgrade(config, "head")
 
 
-async def create_link(*, is_admin: bool, only_if_empty: bool = False) -> str | None:
+async def create_link(*, is_admin: bool) -> str:
     settings = get_settings()
     try:
         async with get_sessionmaker()() as db:
-            if only_if_empty and await service.user_count(db):
-                return None
             url, _ = await service.create_invite(db, settings, is_admin=is_admin)
             await db.commit()
             return url
@@ -63,11 +61,22 @@ async def fill_demo(username: str) -> str:
         await get_engine().dispose()
 
 
+async def count_users() -> int:
+    try:
+        async with get_sessionmaker()() as db:
+            return await service.user_count(db)
+    finally:
+        await get_engine().dispose()
+
+
 def serve() -> None:
     settings = get_settings()
     migrate()
-    if url := asyncio.run(create_link(is_admin=True, only_if_empty=True)):
-        print(f"Noch kein Konto vorhanden. Admin-Konto anlegen unter:\n\n  {url}\n", flush=True)
+    if asyncio.run(count_users()) == 0:
+        print(
+            f"Noch kein Konto vorhanden. Lege das erste unter {settings.public_url} an.",
+            flush=True,
+        )
     uvicorn.run(
         "vitalboard.app:create_app",
         factory=True,

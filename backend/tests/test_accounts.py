@@ -94,12 +94,17 @@ def test_sessions_belong_to_their_user(app_client: TestClient) -> None:
 
 
 def test_admin_manages_users(app_client: TestClient) -> None:
+    sign_up(app_client, "erste")
+    app_client.cookies.clear()
     sign_up(app_client, "ben")
     assert app_client.get("/api/admin/users").status_code == 403
     app_client.cookies.clear()
     sign_up(app_client, "chefin", is_admin=True)
     users = {u["username"]: u for u in app_client.get("/api/admin/users").json()}
     chefin, ben = users["chefin"]["id"], users["ben"]["id"]
+
+    erste = users["erste"]["id"]
+    assert app_client.delete(f"/api/admin/users/{erste}").status_code == 204
 
     # Der letzte Admin bleibt.
     assert app_client.delete(f"/api/admin/users/{chefin}").status_code == 409
@@ -139,3 +144,27 @@ def test_passkey_options(app_client: TestClient) -> None:
     assert app_client.post("/api/me/passkeys", json=body).status_code == 400
     # Auch nach einem Fehlversuch ist die Challenge verbraucht.
     assert "abgelaufen" in app_client.post("/api/me/passkeys", json=body).json()["detail"]
+
+
+def setup_account(client: TestClient, username: str) -> int:
+    body = {"username": username, "display_name": username, "password": PASSWORD}
+    return client.post("/api/auth/setup", json=body).status_code
+
+
+def test_first_account_without_link_is_admin(app_client: TestClient) -> None:
+    assert app_client.get("/api/auth/config").json()["setup"] is True
+    old_link = new_token(app_client, is_admin=True)
+    assert setup_account(app_client, "anna") == 201
+    assert app_client.get("/api/me").json()["is_admin"] is True
+    assert app_client.get("/api/auth/config").json()["setup"] is False
+    app_client.cookies.clear()
+    assert setup_account(app_client, "fremd") == 409
+    assert app_client.post("/api/auth/invite", json={"token": old_link}).status_code == 404
+
+
+def test_first_account_via_plain_invite_is_admin_too(app_client: TestClient) -> None:
+    sign_up(app_client, "anna")
+    assert app_client.get("/api/me").json()["is_admin"] is True
+    app_client.cookies.clear()
+    sign_up(app_client, "ben")
+    assert app_client.get("/api/me").json()["is_admin"] is False
