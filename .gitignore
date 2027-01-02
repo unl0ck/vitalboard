@@ -8,3 +8,4 @@ dist/
 openapi.json
 test-results/
 playwright-report/
+*.crt

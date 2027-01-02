@@ -1,0 +1,13 @@
+# HTTPS mit eigener Zertifizierungsstelle, für das Heimnetz ohne Domain.
+{
+	admin off
+	auto_https disable_redirects
+	skip_install_trust
+	# Bei einer IP-Adresse schickt der Browser keinen Servernamen mit.
+	default_sni {$HTTPS_HOST}
+}
+
+https://{$HTTPS_HOST} {
+	tls internal
+	reverse_proxy app:8000
+}

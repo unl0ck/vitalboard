@@ -37,6 +37,29 @@ VITALBOARD_PUBLIC_URL=https://health.example.com
 VITALBOARD_TRUSTED_PROXIES=<IP oder Netz des Proxys>
 ```
 
+#### Ohne Domain, nur im Heimnetz
+
+HTTPS zusätzlich zu HTTP, mit einem selbst erzeugten Zertifikat. In `.env`:
+
+```sh
+COMPOSE_FILE=compose.yaml:compose.https.yaml
+HTTPS_HOST=192.168.0.10          # IP-Adresse oder Name des Servers
+VITALBOARD_TRUSTED_PROXIES=172.16.0.0/12
+```
+
+Nach `docker compose up -d` gibt es `https://<HTTPS_HOST>:8443`, HTTP bleibt erreichbar. Der Browser
+warnt, bis er die Zertifizierungsstelle kennt:
+
+```sh
+docker compose cp https:/data/caddy/pki/authorities/local/root.crt vitalboard-ca.crt
+```
+
+Auf dem iPhone: Datei übertragen, Profil installieren und unter „Einstellungen → Allgemein → Info →
+Zertifikatsvertrauenseinstellungen“ einschalten. Passkeys (brauchen einen Domainnamen) und HealthLog
+Sync (vertraut eigenen Zertifikaten nicht) gehen so **nicht**.
+
+#### Mit Domain
+
 Der Proxy muss große Uploads durchlassen. Bei nginx:
 
 ```nginx
