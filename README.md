@@ -90,6 +90,9 @@ docker compose exec app tail -f /data/logs/vitalboard.log    # bleibt über Upda
 docker compose logs https                                    # gescheiterte HTTPS-Verbindungen
 ```
 
+Steht bei `https` „error reading preface … connection reset by peer“, hat das Gerät die Verbindung
+abgebrochen, meist weil es dem Zertifikat nicht traut.
+
 Mit `VITALBOARD_OTEL_ENDPOINT=http://<collector>:4318` gehen Traces und Logs zusätzlich per OTLP/HTTP
 an einen OpenTelemetry-Collector.
 
