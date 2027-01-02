@@ -6,9 +6,10 @@ Apple Health und Health Connect mit Diagrammen, Durchschnitten, Trends und Erkl�
 > *Self-hosted, multi-user health dashboard for Apple Health and Health Connect data.
 > Work in progress; documentation is in German.*
 
-**Stand: erste nutzbare Version.** Anmeldung, Nutzerverwaltung, Import von Apple Health und CSV,
-Dashboard mit Diagrammen, Trends, Betrieb mit Docker und die Schnittstellen für FreeReps, Health Auto
-Export und HealthLog Sync sind fertig. Diese Apps sind noch nicht mit echten Geräten erprobt; FHIR fehlt, siehe [Umsetzungsplan](docs/umsetzung.md).
+**Stand: erste nutzbare Version.** Anmeldung, Nutzerverwaltung, Import von Apple Health, CSV und
+FHIR R4, Dashboard mit Diagrammen und Trends, Export und Betrieb mit Docker sind fertig. Die
+Schnittstellen für FreeReps, Health Auto Export und HealthLog Sync sind gebaut und getestet, aber noch
+nicht mit echten Geräten erprobt. Offen ist außerdem „Später“ im [Umsetzungsplan](docs/umsetzung.md).
 
 ## Installation
 

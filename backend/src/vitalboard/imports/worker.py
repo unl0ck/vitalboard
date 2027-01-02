@@ -21,7 +21,7 @@ from vitalboard.accounts.service import now
 from vitalboard.config import Settings, get_settings
 from vitalboard.db import get_engine, get_sessionmaker
 from vitalboard.imports.models import Import
-from vitalboard.imports.parsers import apple_health, csv
+from vitalboard.imports.parsers import apple_health, csv, fhir
 from vitalboard.imports.parsers.base import MAX_INVALID_LINES, Batch, Parser
 from vitalboard.imports.parsers.xml_stream import InvalidFileError
 from vitalboard.samples.daily import rebuild_daily
@@ -30,7 +30,11 @@ from vitalboard.workouts.writer import write_workouts
 
 log = logging.getLogger("vitalboard.worker")
 UNEXPECTED = "Unerwarteter Fehler beim Import"
-PARSERS: dict[str, Parser] = {"apple_health": apple_health.parse, "csv": csv.parse}
+PARSERS: dict[str, Parser] = {
+    "apple_health": apple_health.parse,
+    "csv": csv.parse,
+    "fhir": fhir.parse,
+}
 
 
 def detect_format(path: Path) -> str:
@@ -42,7 +46,7 @@ def detect_format(path: Path) -> str:
     if head.startswith((b"<?xml", b"<HealthData", b"<!DOCTYPE")):
         return "apple_health"
     if head.startswith(b"{"):
-        raise InvalidFileError("Dieses Dateiformat wird noch nicht unterstützt")
+        return "fhir"
     return "csv"
 
 

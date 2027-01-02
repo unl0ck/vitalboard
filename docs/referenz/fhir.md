@@ -24,6 +24,7 @@ fehlen; das steht auch auf der Seite.
 
 - Tageswerte: `effectiveDateTime` ist nur das Datum.
 - `category`: `activity` für Bewegung und Schlaf, sonst `vital-signs`.
+- Blutsauerstoff trägt zusätzlich `2708-6`, Ruhepuls zusätzlich `8867-4` (verlangen die Vitalzeichenprofile).
 - Blutdruck ist **eine** Observation mit Code `85354-9` und zwei `component`-Einträgen (`8480-6`, `8462-4`).
 - Beide Werte gehören zusammen, wenn Zeit und Quelle gleich sind. Fehlt ein Partner, einzeln ausgeben.
 

@@ -108,14 +108,14 @@ export function Data() {
               ref={input}
               type="file"
               aria-label="Exportdatei"
-              accept=".zip,.xml,.csv"
+              accept=".zip,.xml,.csv,.json"
               className="sr-only"
               tabIndex={-1}
               onChange={(event) => pick(event.target.files)}
             />
             <p className="text-ink-2">
-              export.zip aus Apple Health, export.xml oder CSV. Du kannst die Datei auch hierher
-              ziehen.
+              export.zip aus Apple Health, export.xml, CSV oder FHIR (JSON). Du kannst die Datei
+              auch hierher ziehen.
             </p>
           </div>
           {send.isPending && <Bar share={sent} label="Wird hochgeladen" />}
@@ -150,7 +150,7 @@ export function Data() {
         )}
       </Section>
       <Section title="Mitnehmen">
-        <Card>
+        <Card className="flex flex-col items-start">
           <a
             href="/api/export/csv"
             download
@@ -158,6 +158,16 @@ export function Data() {
           >
             <Download size={18} aria-hidden /> Alle Messwerte als CSV herunterladen
           </a>
+          <a
+            href="/api/export/fhir"
+            download
+            className="inline-flex min-h-11 items-center gap-2 underline"
+          >
+            <Download size={18} aria-hidden /> Als FHIR-Datei für Arztpraxis oder andere Apps
+          </a>
+          <p className="text-[13px] text-ink-2">
+            FHIR enthält Tageswerte der Messgrößen mit Standard-Code (LOINC), nicht alle.
+          </p>
         </Card>
       </Section>
     </>

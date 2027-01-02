@@ -3,15 +3,18 @@
 import csv
 import io
 from collections.abc import AsyncIterator
+from datetime import date
+from typing import Annotated
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from sqlalchemy import delete, select
 
 from vitalboard.accounts import service
-from vitalboard.accounts.deps import CurrentUser
+from vitalboard.accounts.deps import Config, CurrentUser
 from vitalboard.accounts.schemas import PasswordConfirm
 from vitalboard.db import Db, get_sessionmaker
+from vitalboard.fhir import export as fhir
 from vitalboard.imports.models import Import
 from vitalboard.imports.parsers.csv import protect
 from vitalboard.metrics.registry import all_metrics
@@ -70,6 +73,20 @@ async def export_csv(user: CurrentUser) -> StreamingResponse:
         _csv_lines(user.id),
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": 'attachment; filename="vitalboard.csv"'},
+    )
+
+
+@router.get("/export/fhir", response_class=StreamingResponse)
+async def export_fhir(
+    user: CurrentUser,
+    settings: Config,
+    first: Annotated[date | None, Query(alias="from")] = None,
+    last: Annotated[date | None, Query(alias="to")] = None,
+) -> StreamingResponse:
+    return StreamingResponse(
+        fhir.bundle(user.id, user.display_name, settings.tz, first, last),
+        media_type="application/fhir+json",
+        headers={"Content-Disposition": 'attachment; filename="vitalboard-fhir.json"'},
     )
 
 

@@ -260,7 +260,7 @@ Reihenfolge: M2.1 und M2.2 kommen vor M1, weil M1.3 die Schlaf-Definition brauch
 
 ## M11 · FHIR
 
-- [ ] **M11.1 Export** und **M11.2 Import**
+- [x] **M11.1 Export** und **M11.2 Import**
   - Lesen: `referenz/fhir.md` · Dateien: `fhir/schemas.py`, `fhir/export.py`, `imports/parsers/fhir.py`
   - Tests: Rundlauf · Blutdruck als eine Observation · `entered-in-error` · mmol/L · unbekannter Code gezählt.
   - Ein Beispiel-Bundle mit dem offiziellen HL7-Validator prüfen (Java, nur einmal von Hand) und das Ergebnis im Commit nennen.
