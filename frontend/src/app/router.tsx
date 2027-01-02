@@ -1,5 +1,6 @@
 import { createBrowserRouter, Link } from "react-router";
 import { Invite, Login } from "@/features/auth";
+import { Authorize } from "@/features/authorize";
 import { Data } from "@/features/data";
 import { Discover } from "@/features/discover";
 import { MetricPage } from "@/features/metric";
@@ -23,6 +24,7 @@ function NotFound() {
 export const router = createBrowserRouter([
   { path: "/anmelden", element: <Login /> },
   { path: "/einladung", element: <Invite /> },
+  { path: "/app-login/authorize", element: <Authorize /> },
   {
     element: <Layout />,
     children: [

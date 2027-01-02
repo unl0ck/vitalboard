@@ -226,19 +226,19 @@ Reihenfolge: M2.1 und M2.2 kommen vor M1, weil M1.3 die Schlaf-Definition brauch
 
 ## M9 · iPhone-Sync
 
-- [ ] **M9.1 App-Schlüssel**
+- [x] **M9.1 App-Schlüssel**
   - Lesen: `referenz/datenmodell.md`, „Tabellen für den App-Sync“; Architektur Abschnitt 8
   - Dateien: `sync/models.py`, `sync/tokens.py`, `sync/apps_router.py`, Migration `0005`
   - Schritte: `require_token(scope)` als FastAPI-Abhängigkeit. Schlüssel: `vb_` und 32 Byte Zufall, gespeichert als SHA-256.
   - Tests: falscher Scope 403 · widerrufen 401 · gesperrtes Konto 401 · Schlüssel öffnet **keinen** Endpunkt unter `/api/me`, `/api/overview`,
     `/api/admin` · Sitzungs-Cookie öffnet `/api/v1/ingest` nicht.
-- [ ] **M9.2 Daten annehmen**
+- [x] **M9.2 Daten annehmen**
   - Lesen: `referenz/sync-iphone.md` **ganz**
   - Dateien: `sync/freereps/schemas.py`, `mapping.py` (rein, ohne Datenbank), `router.py`
   - Tests: jede Zeile der Zuordnungstabelle · Stundensumme zweimal mit anderem Wert ersetzt · Export-Einzelwerte plus Stundensumme zählen nicht doppelt ·
     Prozent bei beiden Clients · beide Adressen von `ingest` · Status ist genau 200.
-- [ ] **M9.3 Stand und Freigaben**: `sync-state`, `allowlist`, `me`, `version`. Test: Werte aus dem Apple-Export tauchen in `sync-state` nicht auf.
-- [ ] **M9.4 Anmeldung aus der App** mit PKCE
+- [x] **M9.3 Stand und Freigaben**: `sync-state`, `allowlist`, `me`, `version`. Test: Werte aus dem Apple-Export tauchen in `sync-state` nicht auf.
+- [x] **M9.4 Anmeldung aus der App** mit PKCE
   - Tests: ganzer Ablauf · falscher `code_verifier` · Code zweimal · abgelaufener Code · ungültige `code_challenge` leitet nicht weiter · Ziel
     `//boese.example` nach der Anmeldung wird abgelehnt.
 - [ ] **M9.5 Seite „Verbundene Apps“** mit Anleitung für beide Apps und letztem Abgleich. Danach **von einem Menschen** mit echtem iPhone prüfen lassen:
@@ -246,13 +246,13 @@ Reihenfolge: M2.1 und M2.2 kommen vor M1, weil M1.3 die Schlaf-Definition brauch
 
 ## M10 · Android-Sync
 
-- [ ] **M10.1 Koppeln**
+- [x] **M10.1 Koppeln**
   - Lesen: `referenz/sync-android.md` **ganz**
   - Dateien: `sync/health_connect/errors.py`, `schemas.py`, `router.py`. QR-Code im Frontend mit `qrcode-generator` als SVG (Abhängigkeit in der
     Architektur eintragen).
   - Tests: jede Zeile der Fehlertabelle mit **genauem** Umschlag.
-- [ ] **M10.2 Stand** (`state`). Test: Antwort vollständig, `wantedTypes` entspricht der Tabelle.
-- [ ] **M10.3 Pakete annehmen**: `mapping.py` (rein), `service.py`
+- [x] **M10.2 Stand** (`state`). Test: Antwort vollständig, `wantedTypes` entspricht der Tabelle.
+- [x] **M10.3 Pakete annehmen**: `mapping.py` (rein), `service.py`
   - Tests: jeder Typ und jede Summe · ein Ergebnis je Eintrag mit richtigem `index` · ein kaputter Eintrag lässt die anderen durch · `updated`,
     `unchanged`, `deleted`, `not_found` · Pulsreihe in zwei Teilen · gzip und gzip-Bombe · Wiederholung mit gleichem Schlüssel · Tagessumme 0 bei Wasser ·
     `stale` · Tageswerte nach dem Löschen richtig.

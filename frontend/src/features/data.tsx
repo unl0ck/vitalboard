@@ -7,6 +7,7 @@ import { Card, PageTitle, Section } from "@/ui/Card";
 import { ErrorText } from "@/ui/Field";
 import * as format from "@/ui/format";
 import { ErrorState, Skeleton } from "@/ui/states";
+import { ConnectedApps } from "./apps";
 import { upload } from "./upload";
 
 type Import = Schemas["ImportOut"];
@@ -131,6 +132,7 @@ export function Data() {
           </ol>
         </Card>
       </Section>
+      <ConnectedApps />
       <Section title="Letzte Importe">
         {imports.isError ? (
           <ErrorState error={imports.error} retry={() => void imports.refetch()} />

@@ -16,6 +16,7 @@ from vitalboard.insights import router as insights
 from vitalboard.metrics import router as metrics
 from vitalboard.samples import router as samples
 from vitalboard.sync import apps_router
+from vitalboard.sync.freereps import router as freereps
 from vitalboard.sync.health_connect import errors as health_connect_errors
 from vitalboard.sync.health_connect import router as health_connect
 from vitalboard.web import SecurityMiddleware
@@ -62,6 +63,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_exception_handler(
         health_connect_errors.HealthConnectError, health_connect_errors.handle
     )
+    app.add_exception_handler(freereps.SyncError, freereps.handle)
+    # Bringt die vollen Pfade selbst mit, auch außerhalb von /api.
+    app.include_router(freereps.router)
     api = APIRouter(prefix="/api")
     for router in API_ROUTERS:
         api.include_router(router)

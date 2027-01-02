@@ -7,8 +7,8 @@ Apple Health und Health Connect mit Diagrammen, Durchschnitten, Trends und Erkl�
 > Work in progress; documentation is in German.*
 
 **Stand: erste nutzbare Version.** Anmeldung, Nutzerverwaltung, Import von Apple Health und CSV,
-Dashboard mit Diagrammen, Trends und Betrieb mit Docker sind fertig. Die Synchronisation mit Apps
-und FHIR fehlen noch, siehe [Umsetzungsplan](docs/umsetzung.md).
+Dashboard mit Diagrammen, Trends, Betrieb mit Docker und die Schnittstellen für FreeReps, Health Auto
+Export und HealthLog Sync sind fertig. Diese Apps sind noch nicht mit echten Geräten erprobt; FHIR fehlt, siehe [Umsetzungsplan](docs/umsetzung.md).
 
 ## Installation
 
@@ -42,6 +42,18 @@ Der Proxy muss große Uploads durchlassen. Bei nginx:
 client_max_body_size 2g;
 proxy_request_buffering off;
 ```
+
+### Apps verbinden
+
+Unter „Daten“ → „Verbundene Apps“:
+
+| App | So verbindest du sie | Voraussetzung |
+|---|---|---|
+| [HealthLog Sync](https://github.com/MBombeck/healthlog-android-sync) (Android) | QR-Code scannen | HTTPS |
+| [FreeReps](https://github.com/meltforce/FreeReps) (iPhone) | Serveradresse eintragen und anmelden | |
+| Health Auto Export (iPhone) | Schlüssel erstellen, in der App als Header eintragen | |
+
+Die **HealthLog-iPhone-App** wird nicht unterstützt.
 
 ### Update
 

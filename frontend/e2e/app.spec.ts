@@ -94,6 +94,29 @@ test("admin invites, the new person imports a file and has no user page", async 
   await expect(ben.getByRole("button", { name: "Eintrag löschen" })).toHaveCount(0);
 });
 
+test("connect apps: QR code for Android and the FreeReps consent page", async ({ page }) => {
+  await page.goto("/anmelden?weiter=/daten");
+  await signIn(page, "anna");
+  await page.getByRole("button", { name: "Android koppeln" }).click();
+  await page.getByLabel("Dein Passwort zur Bestätigung").fill(PASSWORD);
+  await page.getByRole("button", { name: "Code anzeigen" }).click();
+  await expect(page.getByRole("img", { name: "QR-Code zum Koppeln" })).toBeVisible();
+  await expect(page.getByLabel("Code", { exact: true })).toHaveValue(/^hcp_[0-9a-f]{32}$/);
+
+  const query = new URLSearchParams({
+    code_challenge: "a".repeat(43),
+    code_challenge_method: "S256",
+    state: "s1",
+    device_name: "iPhone von Anna",
+  });
+  await page.goto(`/app-login/authorize?${query}`);
+  await expect(page.getByText("iPhone von Anna")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Erlauben" })).toBeVisible();
+  await page.goto("/app-login/authorize?state=s1");
+  await expect(page.getByText("Diese Anfrage ist unvollständig")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Erlauben" })).toHaveCount(0);
+});
+
 const PAGES = [
   ["uebersicht", "/"],
   ["entdecken", "/entdecken"],
