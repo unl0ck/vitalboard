@@ -12,6 +12,7 @@ from vitalboard.config import Settings, get_settings
 from vitalboard.db import Db, get_engine
 from vitalboard.imports import data
 from vitalboard.imports import router as imports
+from vitalboard.insights import router as insights
 from vitalboard.metrics import router as metrics
 from vitalboard.samples import router as samples
 from vitalboard.web import SecurityMiddleware
@@ -37,6 +38,7 @@ API_ROUTERS = [
     data.router,
     samples.router,
     workouts.router,
+    insights.router,
 ]
 
 

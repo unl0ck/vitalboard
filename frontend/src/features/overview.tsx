@@ -11,6 +11,7 @@ import { Card, PageTitle } from "@/ui/Card";
 import { ErrorText } from "@/ui/Field";
 import * as format from "@/ui/format";
 import { EmptyState, ErrorState, Skeleton } from "@/ui/states";
+import { Highlights } from "./insights";
 
 const DEFAULT = ["activity_rings", "steps", "sleep", "heart_rate", "body_mass"];
 
@@ -126,6 +127,7 @@ export function Overview() {
           </Link>
         </EmptyState>
       )}
+      {!editing && <Highlights views={views.map((resolved) => resolved.view)} />}
     </>
   );
 }

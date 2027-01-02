@@ -16,6 +16,7 @@ import { ErrorText, Field } from "@/ui/Field";
 import * as format from "@/ui/format";
 import { SegmentedControl } from "@/ui/SegmentedControl";
 import { EmptyState, ErrorState, Skeleton } from "@/ui/states";
+import { Assessment, useMetricInsights } from "./insights";
 import { usePinned } from "./overview";
 
 const RANGES = [
@@ -227,6 +228,8 @@ export function MetricPage() {
   const overview = useOverview();
   const { pinned, save } = usePinned();
   const [adding, setAdding] = useState(false);
+  const single = catalog.data?.find((metric) => metric.id === id);
+  const insights = useMetricInsights(single?.id);
 
   const resolved = catalog.data
     ? resolveViews(catalog.data, overview.data?.metrics ?? []).find((v) => v.view.id === id)
@@ -256,6 +259,8 @@ export function MetricPage() {
   const order = pinned ?? ["activity_rings", "steps", "sleep", "heart_rate", "body_mass"];
   const isPinned = order.includes(view.id);
   const Chart = view.Chart ?? DefaultChart;
+  const daily = range === "week" || range === "month";
+  const usual = daily ? (insights.data?.usual ?? undefined) : undefined;
   const go = (next: Range, nextEnd?: string | null) =>
     setParams({ zeitraum: next, ...(nextEnd ? { bis: nextEnd } : {}) }, { replace: true });
 
@@ -313,12 +318,23 @@ export function MetricPage() {
             </div>
           </div>
           {/* Ein neuer Zeitraum beginnt ohne Auswahl. */}
-          <Chart key={`${first.range}-${first.last}`} metrics={metrics} series={series} />
+          <Chart
+            key={`${first.range}-${first.last}`}
+            metrics={metrics}
+            series={series}
+            usual={usual}
+          />
+          {usual && view.Chart === undefined && (
+            <p className="text-[13px] text-ink-2">Graues Band: dein üblicher Bereich.</p>
+          )}
           {view.Extra && <view.Extra metrics={metrics} series={series} />}
         </Card>
       ) : (
         <Skeleton className="h-80" />
       )}
+      {metrics.map((metric) => (
+        <Assessment key={metric.id} metric={metric} />
+      ))}
       <Explanation metric={metrics[0] as MetricInfo} />
       {metrics.map((metric) => (
         <Entries key={metric.id} metric={metric} />

@@ -36,13 +36,14 @@ export function DefaultPreview({ metrics, data, today }: PreviewProps) {
   );
 }
 
-export function DefaultChart({ metrics, series: [series] }: DetailProps) {
+export function DefaultChart({ metrics, series: [series], usual }: DetailProps) {
   const metric = metrics[0] as MetricInfo;
   if (!series) return null;
   const { slots, points } = columns(series);
   const color = CATEGORIES[metric.category].color;
   const value = (v: number) => text(metric, v);
   const frame = {
+    usual,
     slots,
     label: `${metric.name}${series.summary ? `, ${value(series.summary.value)}` : ""}`,
     format: (v: number) => format.number(v, metric.decimals),

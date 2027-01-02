@@ -216,12 +216,12 @@ Reihenfolge: M2.1 und M2.2 kommen vor M1, weil M1.3 die Schlaf-Definition brauch
 
 ## M8 · Auswertungen
 
-- [ ] **M8.1 Statistik**: `insights/statistics.py`
+- [x] **M8.1 Statistik**: `insights/statistics.py`
   - Lesen: `referenz/auswertungen.md` **ganz**; Code übernehmen
   - Tests: klarer Anstieg erkannt · konstante Werte stabil · Zufallswerte (fester Startwert, 500 Läufe) höchstens 3 % Fehlalarm · Ausreißer kippt
     den Trend nicht · Versatz bei `correlation` · zu wenig Daten → `None` · Einschlafzeiten um Mitternacht.
-- [ ] **M8.2 Texte und API**: `insights/texts.py`, `insights/router.py`. Tests: jede Vorlage; Zahlen im deutschen Format.
-- [ ] **M8.3 Anzeige**: Hinweise auf der Übersicht, Bereich „Einordnung“ mit üblichem Bereich im Diagramm, Wochentage, Bestwerte, Zusammenhänge. Immer
+- [x] **M8.2 Texte und API**: `insights/texts.py`, `insights/router.py`. Tests: jede Vorlage; Zahlen im deutschen Format.
+- [x] **M8.3 Anzeige**: Hinweise auf der Übersicht, Bereich „Einordnung“ mit üblichem Bereich im Diagramm, Wochentage, Bestwerte, Zusammenhänge. Immer
   mit „Orientierung, keine Diagnose“.
 
 ## M9 · iPhone-Sync

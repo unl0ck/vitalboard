@@ -15,6 +15,8 @@ export interface PreviewProps {
 export interface DetailProps {
   metrics: MetricInfo[];
   series: Series[];
+  /** Nur bei Tageswerten: für Stunden und Monatsmittel passt er nicht. */
+  usual?: { low: number; high: number };
 }
 
 export interface MetricView {

@@ -181,11 +181,14 @@ Feste Vorlagen in `insights/texts.py`, Zahlen im deutschen Format mit `Metric.de
 
 | Fall | Vorlage |
 |---|---|
-| Trend steigt oder fällt | „{Name} {steigt/sinkt} seit {weeks} Wochen, insgesamt um {change} {unit} ({percent} %).“ |
-| stabil | „{Name} ist seit {weeks} Wochen stabil.“ |
-| über dem üblichen Bereich | „Zuletzt {value} {unit}. Das ist mehr als an den meisten Tagen (üblich: {low} bis {high}).“ |
-| unter dem üblichen Bereich | „Zuletzt {value} {unit}. Das ist weniger als an den meisten Tagen (üblich: {low} bis {high}).“ |
-| Zusammenhang | „An Tagen mit mehr {erste} ist {zweite} bei dir {etwas/deutlich} {höher/niedriger}. Das zeigt einen Zusammenhang, keine Ursache.“ |
+| Trend steigt oder fällt | „{Name}: seit {weeks} Wochen {steigend/sinkend}, insgesamt um {change} ({percent} %).“ |
+| stabil | „{Name}: seit {weeks} Wochen stabil.“ |
+| außerhalb des üblichen Bereichs | „{Name}: zuletzt {value}. Das ist {mehr/weniger} als an den meisten Tagen (üblich: {low} bis {high}).“ |
+| Zusammenhang | eigener Satzanfang je Paar, etwa „Nach Tagen mit mehr Koffein schläfst du {etwas/deutlich} {länger/kürzer}. Das zeigt einen Zusammenhang, keine Ursache.“ |
+
+„{Name}: …“ statt „{Name} steigt“, weil die Namen teils in der Mehrzahl stehen.
+„Ungewöhnlich“ wird nur gemeldet, wenn der letzte Wert höchstens sieben Tage alt ist und sich auch
+gerundet vom üblichen Bereich unterscheidet.
 
 ## API
 
@@ -195,4 +198,5 @@ trend: {direction, change, change_percent, weeks} | null, weekdays: [{weekday, v
 records: {highest: {day, value}, lowest: {day, value}} | null, texts: ["…"]}`
 
 `GET /insights` → `{highlights: [{metric, kind, text}], correlations: [{first, second, rho, days, text}]}`,
-höchstens sechs Hinweise. Reihenfolge: ungewöhnliche Werte, dann Trends nach Größe von `change_percent`.
+höchstens sechs Hinweise. Reihenfolge: höchstens drei ungewöhnliche Werte (die deutlichsten zuerst),
+dann Trends nach Größe von `change_percent`.

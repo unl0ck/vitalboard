@@ -538,6 +538,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/metrics/{metric_id}/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Metric Insights */
+        get: operations["metric_insights_api_metrics__metric_id__insights_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Insights */
+        get: operations["insights_api_insights_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -575,6 +609,19 @@ export interface components {
          * @enum {string}
          */
         Category: "activity" | "heart" | "sleep" | "body" | "vitals" | "nutrition" | "mind" | "hearing";
+        /** CorrelationOut */
+        CorrelationOut: {
+            /** First */
+            first: string;
+            /** Second */
+            second: string;
+            /** Rho */
+            rho: number;
+            /** Days */
+            days: number;
+            /** Text */
+            text: string;
+        };
         /** DayOut */
         DayOut: {
             /**
@@ -603,6 +650,21 @@ export interface components {
             /** Value */
             value: number;
         };
+        /** DayValueOut */
+        DayValueOut: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Value */
+            value: number;
+        };
+        /**
+         * Direction
+         * @enum {string}
+         */
+        Direction: "rising" | "falling" | "stable";
         /** EntryIn */
         EntryIn: {
             /**
@@ -650,6 +712,15 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** HighlightOut */
+        HighlightOut: {
+            /** Metric */
+            metric: string;
+            /** Kind */
+            kind: string;
+            /** Text */
+            text: string;
+        };
         /** ImportOut */
         ImportOut: {
             /**
@@ -678,6 +749,13 @@ export interface components {
             created_at: string;
             /** Finished At */
             finished_at: string | null;
+        };
+        /** Insights */
+        Insights: {
+            /** Highlights */
+            highlights: components["schemas"]["HighlightOut"][];
+            /** Correlations */
+            correlations: components["schemas"]["CorrelationOut"][];
         };
         /** InviteAccept */
         InviteAccept: {
@@ -767,6 +845,24 @@ export interface components {
             /** Display Name */
             display_name?: string | null;
             preferences?: components["schemas"]["Preferences"] | null;
+        };
+        /** MetricInsights */
+        MetricInsights: {
+            /** Averages */
+            averages: {
+                [key: string]: number | null;
+            };
+            usual: components["schemas"]["UsualOut"] | null;
+            /** Unusual */
+            unusual: string | null;
+            trend: components["schemas"]["TrendOut"] | null;
+            /** Weekdays */
+            weekdays: components["schemas"]["WeekdayOut"][];
+            records: components["schemas"]["RecordsOut"] | null;
+            /** Regularity Minutes */
+            regularity_minutes: number | null;
+            /** Texts */
+            texts: string[];
         };
         /** MetricOut */
         MetricOut: {
@@ -910,6 +1006,11 @@ export interface components {
             /** High */
             high: number | null;
         };
+        /** RecordsOut */
+        RecordsOut: {
+            highest: components["schemas"]["DayValueOut"];
+            lowest: components["schemas"]["DayValueOut"];
+        };
         /** Segment */
         Segment: {
             /** Start */
@@ -993,6 +1094,16 @@ export interface components {
          * @enum {string}
          */
         TimeRange: "day" | "week" | "month" | "half_year" | "year";
+        /** TrendOut */
+        TrendOut: {
+            direction: components["schemas"]["Direction"];
+            /** Change */
+            change: number;
+            /** Change Percent */
+            change_percent: number | null;
+            /** Weeks */
+            weeks: number;
+        };
         /** UserOut */
         UserOut: {
             /** Id */
@@ -1025,6 +1136,13 @@ export interface components {
             /** Is Active */
             is_active?: boolean | null;
         };
+        /** UsualOut */
+        UsualOut: {
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -1037,6 +1155,13 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** WeekdayOut */
+        WeekdayOut: {
+            /** Weekday */
+            weekday: number;
+            /** Value */
+            value: number;
         };
         /** WorkoutFull */
         WorkoutFull: {
@@ -2180,6 +2305,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    metric_insights_api_metrics__metric_id__insights_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                metric_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetricInsights"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    insights_api_insights_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Insights"];
                 };
             };
         };

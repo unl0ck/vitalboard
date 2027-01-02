@@ -26,6 +26,8 @@ export interface FrameProps {
   label: string;
   format: (value: number) => string;
   average?: { value: number; label: string };
+  /** Üblicher Bereich als Band im Hintergrund. */
+  usual?: { low: number; high: number };
   height?: number;
   children: (geometry: Geometry) => ReactNode;
 }
@@ -40,6 +42,7 @@ export function ChartFrame({
   label,
   format,
   average,
+  usual,
   height = 220,
   children,
 }: FrameProps) {
@@ -57,7 +60,11 @@ export function ChartFrame({
     return () => observer.disconnect();
   }, []);
 
-  const scale = niceScale(extent[0], extent[1], fromZero);
+  const scale = niceScale(
+    Math.min(extent[0], usual?.low ?? extent[0]),
+    Math.max(extent[1], usual?.high ?? extent[1]),
+    fromZero,
+  );
   const inner = width - PAD.left - PAD.right;
   const band = inner / Math.max(slots.length, 1);
   const bottom = height - PAD.bottom;
@@ -109,6 +116,16 @@ export function ChartFrame({
               </text>
             </g>
           ))}
+          {usual && (
+            <rect
+              x={PAD.left}
+              width={inner}
+              y={y(usual.high)}
+              height={Math.max(y(usual.low) - y(usual.high), 1)}
+              className="fill-ink-2"
+              opacity={0.12}
+            />
+          )}
           {children({ x, y, band, baseline: y(scale.min), selected: active })}
           {average && (
             <g>

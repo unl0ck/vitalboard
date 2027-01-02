@@ -7,8 +7,8 @@ Apple Health und Health Connect mit Diagrammen, Durchschnitten, Trends und ErklÃ
 > Work in progress; documentation is in German.*
 
 **Stand: erste nutzbare Version.** Anmeldung, Nutzerverwaltung, Import von Apple Health und CSV,
-Dashboard mit Diagrammen und Betrieb mit Docker sind fertig. Trends und Auswertungen, die
-Synchronisation mit Apps und FHIR fehlen noch, siehe [Umsetzungsplan](docs/umsetzung.md).
+Dashboard mit Diagrammen, Trends und Betrieb mit Docker sind fertig. Die Synchronisation mit Apps
+und FHIR fehlen noch, siehe [Umsetzungsplan](docs/umsetzung.md).
 
 ## Installation
 
